@@ -390,7 +390,7 @@ add_para('X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.
 add_para('• random_state=42 — fixes the random seed so the exact same split is produced every time, ensuring all three models (NB, LR, KNN) are trained and tested on identical instances.')
 add_para('• stratify=y — performs stratified sampling, preserving the class proportion (85.69% Approved / 14.31% Rejected) identically in both training and test subsets.')
 add_image('a4b_stratify_evidence.png', Inches(5.5))
-add_para('Justification: Using the same test instances eliminates confounding from different test samples, enabling fair model comparison (Scikit-learn, 2024). Stratification is essential for imbalanced datasets to prevent the minority class from being under-represented in either subset, which would produce misleading performance estimates (He and Garcia, 2009). Without stratification, random sampling could produce a test set with significantly different class proportions, biasing evaluation metrics — particularly Recall and Precision for the Rejected class.')
+add_para('Using the same test instances eliminates confounding from different test samples, enabling fair model comparison (Scikit-learn, 2024). Stratification is essential for imbalanced datasets to prevent the minority class from being under-represented in either subset, which would bias performance estimates — particularly Recall and Precision for the Rejected class (He and Garcia, 2009).')
 
 # --- A-Task 5 ---
 add_heading('A - Task 5: Evaluating Loan Approval Status Classification Models [24 Marks]', level=2)
