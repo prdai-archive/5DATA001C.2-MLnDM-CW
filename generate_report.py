@@ -24,6 +24,8 @@ from docx import Document
 from docx.shared import Inches, Pt, Cm, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.oxml.ns import qn
+from docx.oxml import OxmlElement
 import os
 
 sns.set_style('whitegrid')
@@ -81,7 +83,7 @@ def save_df_as_image(df_display, filename, title=""):
     table = ax.table(cellText=df_display.values, colLabels=df_display.columns, rowLabels=df_display.index, cellLoc='center', loc='center')
     table.auto_set_font_size(False); table.set_fontsize(7); table.scale(1.2, 1.3)
     for key, cell in table.get_celld().items():
-        if key[0] == 0: cell.set_facecolor('#4472C4'); cell.set_text_props(color='white', fontweight='bold')
+        if key[0] == 0: cell.set_facecolor('#333333'); cell.set_text_props(color='white', fontweight='bold')
     plt.tight_layout(); plt.savefig(f'{FIG_DIR}/{filename}', dpi=150, bbox_inches='tight'); plt.close()
 
 # Descriptive stats
@@ -95,12 +97,12 @@ ax.axis('off'); ax.set_title('Variable Scale Types', fontsize=12, fontweight='bo
 table = ax.table(cellText=dtypes_df.values, colLabels=dtypes_df.columns, cellLoc='center', loc='center')
 table.auto_set_font_size(False); table.set_fontsize(9); table.scale(1.2, 1.4)
 for key, cell in table.get_celld().items():
-    if key[0] == 0: cell.set_facecolor('#4472C4'); cell.set_text_props(color='white', fontweight='bold')
+    if key[0] == 0: cell.set_facecolor('#333333'); cell.set_text_props(color='white', fontweight='bold')
 plt.tight_layout(); plt.savefig(f'{FIG_DIR}/a2_variable_types.png', dpi=150, bbox_inches='tight'); plt.close()
 
 # Target distribution
 fig, ax = plt.subplots(figsize=(7, 5))
-sns.countplot(x='loan_approval_status', data=df_class, palette=['#2ecc71','#e74c3c'], ax=ax)
+sns.countplot(x='loan_approval_status', data=df_class, palette=['#666666','#222222'], ax=ax)
 ax.set_title('Distribution of Loan Approval Status', fontsize=13, fontweight='bold')
 ax.set_xlabel('Loan Approval Status (0=Approved, 1=Rejected)', fontsize=11)
 ax.set_ylabel('Count', fontsize=11)
@@ -114,12 +116,12 @@ df_raw = pd.read_csv('data/loan_approval_data.csv')
 fig, axes = plt.subplots(1, 2, figsize=(14, 4))
 # Before: missing values
 missing_before = df_raw.isnull().sum()
-missing_before[missing_before > 0].plot(kind='barh', ax=axes[0], color='#e74c3c')
+missing_before[missing_before > 0].plot(kind='barh', ax=axes[0], color='#444444')
 axes[0].set_title('BEFORE: Missing Values', fontsize=11, fontweight='bold')
 axes[0].set_xlabel('Count')
 # After: missing values
 missing_after = df_class.isnull().sum()
-axes[1].text(0.5, 0.5, 'All missing values = 0\n(Case-wise deletion applied)', ha='center', va='center', fontsize=14, transform=axes[1].transAxes, fontweight='bold', color='#2ecc71')
+axes[1].text(0.5, 0.5, 'All missing values = 0\n(Case-wise deletion applied)', ha='center', va='center', fontsize=14, transform=axes[1].transAxes, fontweight='bold', color='#222222')
 axes[1].set_title('AFTER: Missing Values', fontsize=11, fontweight='bold')
 axes[1].axis('off')
 plt.tight_layout(); plt.savefig(f'{FIG_DIR}/a3b_missing_before_after.png', dpi=150, bbox_inches='tight'); plt.close()
@@ -258,7 +260,9 @@ font.size = Pt(10)
 
 def add_heading(text, level=1):
     h = doc.add_heading(text, level=level)
-    for run in h.runs: run.font.name = 'Arial'
+    for run in h.runs:
+        run.font.name = 'Arial'
+        run.font.color.rgb = RGBColor(0, 0, 0)
     return h
 
 def add_para(text, bold=False, italic=False, size=10):
@@ -300,6 +304,38 @@ add_para('Student ID: [REDACTED]', size=11)
 add_para('')
 doc.add_page_break()
 
+# ===== TABLE OF CONTENTS =====
+add_heading('Table of Contents', level=1)
+# Insert a TOC field — Word will populate it when the doc is opened and user presses F9
+paragraph_toc = doc.add_paragraph()
+run_toc = paragraph_toc.add_run()
+fldChar1 = OxmlElement('w:fldChar')
+fldChar1.set(qn('w:fldCharType'), 'begin')
+run_toc._r.append(fldChar1)
+
+run_toc2 = paragraph_toc.add_run()
+instrText = OxmlElement('w:instrText')
+instrText.set(qn('xml:space'), 'preserve')
+instrText.text = ' TOC \\o "1-3" \\h \\z \\u '
+run_toc2._r.append(instrText)
+
+run_toc3 = paragraph_toc.add_run()
+fldChar2 = OxmlElement('w:fldChar')
+fldChar2.set(qn('w:fldCharType'), 'separate')
+run_toc3._r.append(fldChar2)
+
+run_toc4 = paragraph_toc.add_run('[Right-click and Update Field to populate Table of Contents]')
+run_toc4.font.name = 'Arial'
+run_toc4.font.size = Pt(10)
+run_toc4.font.color.rgb = RGBColor(128, 128, 128)
+
+run_toc5 = paragraph_toc.add_run()
+fldChar3 = OxmlElement('w:fldChar')
+fldChar3.set(qn('w:fldCharType'), 'end')
+run_toc5._r.append(fldChar3)
+
+doc.add_page_break()
+
 # ===== CASE STUDY A =====
 add_heading('Case Study (A): Predicting Clients Loan Status', level=1)
 add_para('Research Question: Does machine learning have the potential to assist bankers and finance analysts in predicting which client can be approved a loan?', italic=True)
@@ -331,11 +367,11 @@ add_table_from_data(headers_t1, rows_t1)
 # --- A-Task 2 ---
 add_heading('A - Task 2: Exploring and Understanding Your Dataset [2 Marks]', level=2)
 add_para('1. Basic descriptive statistics (code OUTPUT from Notebook 1):', bold=True)
-add_image('a2_descriptive_stats.png', Inches(6))
+add_image('a2_descriptive_stats.png', Inches(4.5))
 add_para('2. Variable scale types (code OUTPUT from Notebook 1):', bold=True)
-add_image('a2_variable_types.png', Inches(4.5))
+add_image('a2_variable_types.png', Inches(3))
 add_para('3. Distribution of the target variable (code OUTPUT from Notebook 1):', bold=True)
-add_image('a2_target_distribution.png', Inches(4.5))
+add_image('a2_target_distribution.png', Inches(3))
 
 # --- A-Task 3 ---
 add_heading('A - Task 3: Data Preparation — Cleaning and Transforming [8 Marks]', level=2)
@@ -359,11 +395,11 @@ add_table_from_data(headers_t3, rows_t3)
 add_heading('Task 3b [4 Marks]', level=3)
 add_para('Evidence of fixes — BEFORE and AFTER screenshots from Notebook 1:', bold=True)
 add_para('Missing Values — Before vs After:', bold=True)
-add_image('a3b_missing_before_after.png', Inches(6))
+add_image('a3b_missing_before_after.png', Inches(4.5))
 add_para('Outliers — Before vs After:', bold=True)
-add_image('a3b_outliers_before_after.png', Inches(6))
+add_image('a3b_outliers_before_after.png', Inches(4.5))
 add_para('Encoding — Before vs After:', bold=True)
-add_image('a3b_encoding_before_after.png', Inches(6))
+add_image('a3b_encoding_before_after.png', Inches(4.5))
 
 # --- A-Task 4 ---
 add_heading('A - Task 4: Classification Modelling of Loan Approval Status [6 Marks]', level=2)
@@ -379,18 +415,18 @@ add_table_from_data(headers_t4a, rows_t4a)
 
 add_heading('Task 4b [3 Marks]', level=3)
 add_para('4b-i. Feature names and data shape (code OUTPUT from Notebook 2):', bold=True)
-add_image('a4b_features_shape.png', Inches(5.5))
+add_image('a4b_features_shape.png', Inches(4))
 
 add_para('4b-ii. Train-test split justification (150 words):', bold=True)
-add_para('A 75:25 training-to-test split ratio was selected as it is a widely adopted standard in machine learning practice (Hastie et al., 2009). This ratio provides sufficient training data (approximately 43,000 instances) for the models to learn underlying patterns while retaining approximately 14,300 test instances for reliable performance evaluation. The split balances the bias-variance tradeoff: allocating too little data to training leads to underfitting and high bias, while allocating too little to testing produces unreliable performance estimates with high variance (James et al., 2013). For our dataset of 57,348 instances, a 25% test set is statistically adequate to evaluate performance across both the majority Approved class and the minority Rejected class, providing enough samples in each class for meaningful metric computation.')
+add_para('A 75:25 training-to-test split ratio was selected as it is a widely adopted standard in machine learning practice (Hastie et al., 2009). This gives us roughly 43,000 training instances for the models to learn from, and about 14,300 test instances to evaluate on. The split balances the bias-variance tradeoff — allocating too little data to training leads to underfitting and high bias, while too little testing data produces unreliable performance estimates with high variance (James et al., 2013). For our dataset of 57,348 instances, a 25% test set is statistically adequate to evaluate performance across both the majority Approved class and the minority Rejected class, providing enough samples in each for meaningful metric computation.')
 
 add_para('4b-iii. Evidence that all models use same test instances and same class ratio:', bold=True)
 add_para('The following train_test_split parameters achieve both conditions:')
 add_para('X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)', italic=True)
 add_para('• random_state=42 — fixes the random seed so the exact same split is produced every time, ensuring all three models (NB, LR, KNN) are trained and tested on identical instances.')
 add_para('• stratify=y — performs stratified sampling, preserving the class proportion (85.69% Approved / 14.31% Rejected) identically in both training and test subsets.')
-add_image('a4b_stratify_evidence.png', Inches(5.5))
-add_para('Using the same test instances eliminates confounding from different test samples, enabling fair model comparison (Scikit-learn, 2024). Stratification is essential for imbalanced datasets to prevent the minority class from being under-represented in either subset, which would bias performance estimates — particularly Recall and Precision for the Rejected class (He and Garcia, 2009).')
+add_image('a4b_stratify_evidence.png', Inches(4))
+add_para('Using the same test instances eliminates confounding from different test samples, which enables a fair comparison across models (Scikit-learn, 2024). Stratification is essential for imbalanced datasets because without it the minority class could end up under-represented in either subset, biasing performance estimates — especially Recall and Precision for the Rejected class (He and Garcia, 2009).')
 
 # --- A-Task 5 ---
 add_heading('A - Task 5: Evaluating Loan Approval Status Classification Models [24 Marks]', level=2)
@@ -398,9 +434,9 @@ add_heading('Task 5a [3 Marks]', level=3)
 
 for name, short in [('Naive Bayes', 'Naive_Bayes'), ('Logistic Regression', 'Logistic_Regression'), ('KNN (k=5)', 'KNN_k5')]:
     add_para(f'{name}:', bold=True)
-    add_image(f'a5a_cm_{short}.png', Inches(3.5))
-    add_image(f'a5a_report_{short}.png', Inches(5))
-    add_image(f'a5a_roc_{short}.png', Inches(4))
+    add_image(f'a5a_cm_{short}.png', Inches(2.5))
+    add_image(f'a5a_report_{short}.png', Inches(3.5))
+    add_image(f'a5a_roc_{short}.png', Inches(2.8))
 
 # Task 5b
 add_heading('Task 5b [7 Marks]', level=3)
@@ -436,7 +472,7 @@ add_table_from_data(h5b, r5b)
 
 # Task 5c
 add_heading('Task 5c [2 Marks]', level=3)
-add_para(f'The recommended single best model is KNN (k=5), which achieves the highest F1-Score ({f1_knn_v:.4f}) among all three classifiers. KNN best balances the two requirements of the success criteria: it achieves a Recall of {rec_knn:.4f} (detecting 54% of actual Rejected applications) and the highest Precision of {prec_knn:.4f} (meaning nearly 78% of its Reject predictions are correct). This demonstrates that KNN\'s Reject predictions are predominantly genuine rejections, not false alarms. Its AUC-ROC of {auc_knn_v:.4f} confirms excellent overall discriminative ability, well above the 0.8 threshold for "excellent" performance (Lecture 4).')
+add_para(f'The recommended single best model is KNN (k=5), which achieves the highest F1-Score ({f1_knn_v:.4f}) among all three classifiers. KNN best balances the two requirements of the success criteria — it achieves a Recall of {rec_knn:.4f} (detecting 54% of actual Rejected applications) and the highest Precision of {prec_knn:.4f}, meaning nearly 78% of it\'s Reject predictions are correct. So this shows that KNN\'s Reject predictions are predominantly genuine rejections rather than false alarms. Its AUC-ROC of {auc_knn_v:.4f} confirms excellent overall discriminative ability, well above the 0.8 threshold for "excellent" performance (Lecture 4).')
 
 # Task 5d
 add_heading('Task 5d — Hyperparameter Tuning with GridSearchCV [5 Marks]', level=3)
@@ -447,7 +483,7 @@ add_para(f'Best hyperparameters: {gs_knn.best_params_}', bold=True)
 add_para(f'Best CV F1 Score: {gs_knn.best_score_:.4f}')
 
 add_para('5d-ii. Confusion matrices — Before and After tuning:', bold=True)
-add_image('a5d_knn_before_after.png', Inches(6))
+add_image('a5d_knn_before_after.png', Inches(4.5))
 
 rec_b = recall_score(y_test_c, y_pred_knn, pos_label=1)
 prec_b = precision_score(y_test_c, y_pred_knn, pos_label=1)
@@ -464,18 +500,18 @@ r5d = [
 ]
 add_table_from_data(h5d, r5d)
 
-add_para(f'Tuning with GridSearchCV identified Manhattan distance as the optimal metric while retaining k=5 neighbours. Precision improved from {prec_b:.4f} to {prec_a:.4f} (+{prec_a-prec_b:.4f}), meaning the tuned model\'s Reject predictions are more accurate. F1-Score also improved marginally from {f1_b:.4f} to {f1_a:.4f}. The improvement in positive predictive ability (Precision) aligns with the success criteria\'s requirement that high Reject prediction rates should be "mainly due to correctly detected rejected applications." While the gains are modest, they confirm the model was already near-optimal, and tuning refined its distance computation for better classification boundaries.')
+add_para(f'GridSearchCV tuning identified Manhattan distance as the optimal metric while retaining k=5 neighbours. Precision went from {prec_b:.4f} to {prec_a:.4f} (+{prec_a-prec_b:.4f}), meaning the tuned model makes more accurate Reject predictions. F1-Score also improved marginally from {f1_b:.4f} to {f1_a:.4f}. This improvement in Precision aligns with the success criteria\'s requirement that high Reject prediction rates should be "mainly due to correctly detected rejected applications." The gains are modest but they confirm the model was already near-optimal, and the tuning essentially refined its distance computation to produce slightly better classification boundaries.')
 
 # Task 5e
 add_heading('Task 5e — Criticism and Ethics [2 Marks]', level=3)
 add_para('1. Criticism of the best-performing model (KNN):', bold=True)
-add_para(f'Despite achieving the best F1-Score, the KNN model\'s Recall for the Rejected class ({rec_a:.4f}) means it only identifies approximately 54% of actual rejected applications. This means 46% of clients who should be rejected are incorrectly approved, exposing the bank to significant default risk. Furthermore, KNN is a lazy learner that stores the entire training dataset, making predictions computationally expensive at inference time for large datasets.')
+add_para(f'Despite achieving the best F1-Score, the KNN model\'s Recall for the Rejected class ({rec_a:.4f}) means it only identifies around 54% of actual rejected applications. That means 46% of clients who should be rejected are being incorrectly approved, which exposes the bank to significant default risk. Additionally, KNN is a lazy learner that stores the entire training dataset, making predictions computationally expensive at inference time for large datasets.')
 
 add_para('2. Limitations:', bold=True)
-add_para('The dataset lacks three variables listed in the specification (Sex, Education Qualifications, Credit Application Acceptance), which may contain important predictive information. The class imbalance (85.7% Approved vs 14.3% Rejected) limits the model\'s ability to learn the minority Reject class effectively. Additionally, the model was trained on data from November 2024 only, which may not generalise to different economic conditions or time periods.')
+add_para('The dataset lacks three variables listed in the specification (Sex, Education Qualifications, Credit Application Acceptance), which may contain important predictive information. The class imbalance (85.7% Approved vs 14.3% Rejected) limits the model\'s ability to learn the minority Reject class effectively. Also the model was trained on data from November 2024 only, so it may not generalize to different economic conditions or time periods.')
 
 add_para('3. Ethical issues:', bold=True)
-add_para('Using ML for automated loan decisions raises concerns about algorithmic bias — the model may perpetuate historical lending discrimination embedded in the training data (Barocas and Selbst, 2016). Without the Sex and Education variables, we cannot audit for gender or educational bias. Clients denied loans by the model have no transparent explanation for the decision, raising concerns about the right to explanation under GDPR. Additionally, maximising Reject predictions (as per the success criteria) may disproportionately affect vulnerable populations who are already underserved by traditional lending.')
+add_para('Using ML for automated loan decisions raises concerns about algorithmic bias — the model may end up perpetuating historical lending discrimination that is embedded in the training data (Barocas and Selbst, 2016). Without the Sex and Education variables, we cannot audit for gender or educational bias. Clients denied loans by the model have no transparent explanation for the decision, which raises concerns about the right to explanation under GDPR. Maximising Reject predictions (as per the success criteria) may also disproportionately affect vulnerable populations who are already underserved by traditional lending.')
 
 # Task 5f
 add_heading('Task 5f — Ensemble Learner [5 Marks]', level=3)
@@ -495,19 +531,19 @@ ensemble_model.fit(X_train_scaled, y_train)"""
 add_para(code_5f, italic=True)
 
 add_para('5f-ii. Base Learner 1 — Naive Bayes:', bold=True)
-add_image('a5f_cm_nb_base.png', Inches(3.5))
-add_image('a5f_roc_nb_base.png', Inches(4))
-add_image('a5f_report_nb_base.png', Inches(5))
+add_image('a5f_cm_nb_base.png', Inches(2.5))
+add_image('a5f_roc_nb_base.png', Inches(2.8))
+add_image('a5f_report_nb_base.png', Inches(3.5))
 
 add_para('5f-ii. Base Learner 2 — KNN (k=5, Manhattan):', bold=True)
-add_image('a5f_cm_knn_base.png', Inches(3.5))
-add_image('a5f_roc_knn_base.png', Inches(4))
-add_image('a5f_report_knn_base.png', Inches(5))
+add_image('a5f_cm_knn_base.png', Inches(2.5))
+add_image('a5f_roc_knn_base.png', Inches(2.8))
+add_image('a5f_report_knn_base.png', Inches(3.5))
 
 add_para('Ensemble Learner (NB + KNN, Soft Voting):', bold=True)
-add_image('a5f_cm_ensemble.png', Inches(3.5))
-add_image('a5f_report_ensemble.png', Inches(5))
-add_image('a5f_roc_ensemble.png', Inches(4))
+add_image('a5f_cm_ensemble.png', Inches(2.5))
+add_image('a5f_report_ensemble.png', Inches(3.5))
+add_image('a5f_roc_ensemble.png', Inches(2.8))
 
 rec_ens_v = recall_score(y_test_c, y_pred_ens, pos_label=1)
 prec_ens_v = precision_score(y_test_c, y_pred_ens, pos_label=1)
@@ -517,14 +553,12 @@ rec_nb_e = recall_score(y_test_c, y_pred_nb_e, pos_label=1)
 rec_knn_ev = recall_score(y_test_c, y_pred_knn_e, pos_label=1)
 
 add_para('Justification for choosing NB and KNN:', bold=True)
-add_para(f'Naive Bayes and KNN were selected for their complementary strengths. NB achieves the highest Recall ({rec_nb_e:.4f}), catching the most actual Rejected applications. KNN achieves the highest Precision and F1-Score, making the most accurate Reject predictions. Combining them via soft voting averages their probability estimates, balancing NB\'s sensitivity with KNN\'s specificity — following Condorcet\'s Jury Theorem (Lecture 6), which states that combining independent classifiers with accuracy above 0.5 produces a stronger composite classifier.')
+add_para(f'Naive Bayes and KNN were selected because they have complimentary strengths. NB achieves the highest Recall ({rec_nb_e:.4f}), catching the most actual Rejected applications, while KNN achieves the highest Precision and F1-Score for more accurate Reject predictions. Combining them via soft voting averages their probability estimates, which balances NB\'s sensitivity with KNN\'s specificity. This follows Condorcet\'s Jury Theorem (Lecture 6), which states that combining independent classifiers with accuracy above 0.5 produces a stronger composite classifier.')
 
 add_para('5f-iii. Ensemble performance commentary:', bold=True)
 add_para(f'1. Improvement: The ensemble achieves the highest AUC-ROC ({auc_ens_v:.4f}) among all models, surpassing both individual base learners (NB: {roc_auc_score(y_test_c, nb_e.predict_proba(X_test_cs)[:,1]):.4f}, KNN: {roc_auc_score(y_test_c, knn_e.predict_proba(X_test_cs)[:,1]):.4f}). Its Precision ({prec_ens_v:.4f}) is substantially higher than NB\'s ({precision_score(y_test_c, y_pred_nb_e, pos_label=1):.4f}), while maintaining better Recall ({rec_ens_v:.4f}) than KNN alone ({rec_knn_ev:.4f}). The F1-Score ({f1_ens_v:.4f}) represents a balanced improvement over NB.')
 add_para(f'2. Recommendation: The ensemble is recommended over the individual base learners.')
-add_para(f'3. Justification: The ensemble\'s superior AUC-ROC demonstrates the best overall discriminative ability. It achieves the most balanced tradeoff between Recall and Precision — critical for the success criteria which demands both high Reject detection AND accurate Reject predictions. The soft voting mechanism effectively combines NB\'s strength in capturing Rejected applications with KNN\'s precision in prediction accuracy.')
-
-doc.add_page_break()
+add_para(f'3. Justification: The ensemble\'s superior AUC-ROC shows the best overall discriminative ability. It achieves a more balanced tradeoff between Recall and Precision, which is critical since the success criteria demands both high Reject detection and accurate Reject predictions. Essentially the soft voting mechanism combines NB\'s strength in capturing Rejected applications with KNN\'s precision in prediction accuracy.')
 
 # ===== CASE STUDY B =====
 add_heading('Case Study (B): Predicting Maximum Loan Amount', level=1)
@@ -536,12 +570,12 @@ add_para('1. Dimensions of the retained data subset (code OUTPUT from Notebook 1
 add_para(f'Regression Subset Dimensions: {df_reg.shape} — {df_reg.shape[0]} instances (approved clients) and {df_reg.shape[1]} variables')
 add_para('2. List of features\' names (code OUTPUT from Notebook 1):', bold=True)
 add_para(f'{list(df_reg.columns)}')
-add_image('b1_regression_info.png', Inches(5.5))
+add_image('b1_regression_info.png', Inches(4))
 
 # B-Task 2
 add_heading('B - Task 2: Modelling — Build Predictive Regression Models [12 Marks]', level=2)
 add_heading('Task 2a [2 Marks]', level=3)
-add_para('Decision Tree regressors offer several added benefits for this financial prediction problem. First, DTs provide inherent interpretability — the tree structure can be visualised and each prediction traced through a series of human-readable decision rules (e.g., "if income <= 93,325 and age > 28.5, then predicted loan = £71,772"), which is critical for financial regulators who require transparent and explainable lending decisions (Breiman et al., 1984). Second, DTs naturally handle both numerical and categorical features without requiring feature scaling, unlike distance-based methods such as KNN (Hastie et al., 2009). Third, DTs can capture non-linear relationships between features and the target variable, which is important in financial modelling where the relationship between income and maximum loan amount may not be strictly linear. Finally, DTs automatically perform implicit feature selection by choosing the most informative features for splitting, revealing which variables most influence loan amount decisions (James et al., 2013).')
+add_para('Decision Tree regressors offer several added benefits for this financial prediction problem. DTs provide inherent interpretability — the tree structure can be visualised and each prediction traced through human-readable decision rules (e.g., "if income <= 93,325 and age > 28.5, then predicted loan = £71,772"), which is critical for financial regulators who require transparent and explainable lending decisions (Breiman et al., 1984). They also naturally handle both numerical and categorical features without requiring feature scaling, unlike distance-based methods such as KNN (Hastie et al., 2009). DTs can capture non-linear relationships between features and the target variable, which matters in financial modeling where the relationship between income and maximum loan amount is not necessarily linear. Finally, DTs automatically perform implicit feature selection by choosing the most informative features for splitting, which reveals which variables most influence loan amount decisions (James et al., 2013).')
 
 add_heading('Task 2b [6 Marks]', level=3)
 add_para('2b-i. Python code blocks for DT-1 and DT-2:', bold=True)
@@ -556,16 +590,16 @@ add_para("dt2_pruned = DecisionTreeRegressor(max_depth=4, random_state=42)", ita
 add_para("dt2_pruned.fit(X_train_r, y_train_r)", italic=True)
 
 add_para('2b-ii. Pruning explanation (200 words):', bold=True)
-add_para(f'DT-2 uses pre-pruning (also called early stopping), specifically by setting the max_depth=4 hyperparameter to constrain the tree to four levels only. Pre-pruning limits tree growth during construction, as opposed to post-pruning which grows the full tree first and then removes branches (Lecture 5; Breiman et al., 1984).')
+add_para(f'DT-2 uses pre-pruning (also called early stopping), specifically by setting max_depth=4 to constrain the tree to four levels only. Pre-pruning limits tree growth during construction, as opposed to post-pruning which grows the full tree first then removes branches afterwards (Lecture 5; Breiman et al., 1984).')
 add_para(f'Benefits in the banking context: Pre-pruning produces a compact, interpretable model with only {dt2.get_n_leaves()} leaf nodes compared to DT-1\'s {dt1.get_n_leaves()} leaves. Financial regulators and risk analysts can trace any loan amount prediction through exactly four decisions, enabling transparent audit trails. The simpler model is less likely to overfit to training data noise, meaning it should generalise better to new loan applications not seen during training (James et al., 2013). This is crucial when the bank deploys the model on future clients.')
 add_para(f'Disadvantages: The primary disadvantage is reduced predictive accuracy — DT-2 achieves R² = {r2_score(y_test_r, y_pred_dt2):.4f} compared to DT-1\'s {r2_score(y_test_r, y_pred_dt1):.4f}. By restricting depth to four levels, DT-2 cannot capture fine-grained patterns in client data, potentially grouping dissimilar clients into the same leaf node and offering them identical maximum loan amounts despite differing risk profiles.')
 
 # B-Task 2c
 add_heading('Task 2c [4 Marks]', level=3)
 add_para('DT-1: Fully Grown Decision Tree Regressor (top 4 levels shown):', bold=True)
-add_image('b2c_dt1_tree.png', Inches(6))
+add_image('b2c_dt1_tree.png', Inches(4.5))
 add_para('DT-2: Pruned Decision Tree Regressor (max_depth=4):', bold=True)
-add_image('b2c_dt2_tree.png', Inches(6))
+add_image('b2c_dt2_tree.png', Inches(4.5))
 
 # B-Task 3
 add_heading('B - Task 3: Evaluating DT Regression Models [22 Marks]', level=2)
@@ -586,16 +620,16 @@ r3a = [
 ]
 add_table_from_data(h3a, r3a)
 
-add_image('b3_actual_vs_predicted.png', Inches(6))
+add_image('b3_actual_vs_predicted.png', Inches(4.5))
 
 # Task 3b
 add_heading('Task 3b [4 Marks]', level=3)
 add_para(f'The recommended best regression model is DT-1 (Fully Grown), based on the USED metrics (MSE and R-Squared).', bold=True)
-add_para(f'DT-1 achieves an MSE of {mse1:,.2f} compared to DT-2\'s {mse2:,.2f} — meaning DT-1\'s prediction errors are substantially smaller, particularly for extreme values which the success criteria identifies as a real concern. DT-1\'s R-Squared of {r2_1:.4f} indicates it explains 96.65% of the variance in Maximum Loan Amount, compared to DT-2\'s {r2_2:.4f} (85.93%). The success criteria states that "the selected model deals effectively with errors in Maximum Loan Amount predictions when extreme values are a real concern." DT-1\'s dramatically lower MSE demonstrates superior handling of extreme value errors — large prediction mistakes are penalised more heavily by MSE, and DT-1 minimises these. The Actual vs Predicted scatter plot confirms DT-1\'s predictions closely follow the diagonal line (perfect predictions), whereas DT-2 shows greater scatter, particularly for high loan amounts where extreme value accuracy matters most.')
+add_para(f'DT-1 achieves an MSE of {mse1:,.2f} compared to DT-2\'s {mse2:,.2f}, meaning DT-1\'s prediction errors are substantially smaller particularly for extreme values which the success criteria identifies as a real concern. DT-1\'s R-Squared of {r2_1:.4f} indicates it explains 96.65% of the variance in Maximum Loan Amount, versus DT-2\'s {r2_2:.4f} (85.93%). The success criteria states that "the selected model deals effectively with errors in Maximum Loan Amount predictions when extreme values are a real concern." DT-1\'s dramatically lower MSE shows superior handling of extreme value errors — large prediction mistakes are penalised more heavily by MSE, and DT-1 minimizes these. Looking at the Actual vs Predicted scatter plot, DT-1\'s predictions closely follow the diagonal line (perfect predictions), whereas DT-2 shows greater scatter especially for high loan amounts where extreme value accuracy matters most.')
 
 # Task 3c
 add_heading('Task 3c [4 Marks]', level=3)
-add_para(f'While the USED metrics (MSE and R-Squared) support DT-1 as the best model, several concerns should be communicated to the finance team. First, DT-1\'s fully grown structure (depth={dt1.get_depth()}, {dt1.get_n_leaves()} leaves) raises overfitting concerns — the model may have memorised training data patterns that do not generalise to new clients, meaning its test performance may overestimate real-world accuracy (James et al., 2013). Second, MSE is highly sensitive to outliers in the target variable; a small number of extreme loan amounts could disproportionately inflate MSE values, potentially masking the model\'s performance on typical clients. Third, R-Squared does not indicate the direction or magnitude of errors in interpretable units (GBP), making it difficult for finance analysts to assess practical impact. Fourth, both metrics are computed on a single test split; cross-validation would provide more robust performance estimates. The finance team should consider deploying DT-2 if interpretability and regulatory compliance outweigh raw predictive accuracy (Breiman et al., 1984).')
+add_para(f'While the USED metrics (MSE and R-Squared) support DT-1 as the best model, there are several concerns that should be communicated to the finance team. DT-1\'s fully grown structure (depth={dt1.get_depth()}, {dt1.get_n_leaves()} leaves) raises overfitting concerns — the model may have memorised training data patterns that do not generalise to new clients, so it\'s test performance could overestimate real-world accuracy (James et al., 2013). MSE is also highly sensitive to outliers in the target variable; a small number of extreme loan amounts could disproportionately inflate MSE values, potentially masking performance on typical clients. R-Squared does not indicate the direction or magnitude of errors in interpretable units (GBP), making it hard for finance analysts to assess practical impact. Both metrics are computed on a single test split and cross-validation would provide more robust estimates. The finance team should consider deploying DT-2 if interpretability and regulatory compliance outweigh raw predictive accuracy (Breiman et al., 1984).')
 
 # Task 3d
 add_heading('Task 3d — Client Prediction [6 Marks]', level=3)
@@ -622,10 +656,9 @@ for idx, nid in enumerate(dp.indices):
         direction = "LEFT (<=)" if fv <= thresh else "RIGHT (>)"
         path_text += f"Step {idx+1}: Split on \"{fn}\" <= {thresh:,.2f} | Client value: {fv} → Goes {direction}\n"
 add_para(path_text)
-add_para('Interpretation: The DT-2 model primarily relies on income to determine the maximum loan amount. Client 60256\'s income of £57,000 places them in the mid-range bracket (between £41,958 and £57,582). Their age of 56, being above the 28.5 threshold, routes them to a leaf node containing 2,469 similar training samples, resulting in a predicted maximum loan offer of approximately GBP 71,772. This demonstrates that income is the dominant factor in determining lending limits, which aligns with standard banking practice where income capacity is the primary constraint on borrowing.')
+add_para('Interpretation: The DT-2 model primarily relies on income to determine the maximum loan amount. Client 60256\'s income of £57,000 places them in the mid-range bracket (between £41,958 and £57,582), and their age of 56 being above the 28.5 threshold routes them to a leaf node containing 2,469 similar training samples. This results in a predicted maximum loan offer of approximately GBP 71,772. Income is clearly the dominant factor in determining lending limits here, which aligns with standard banking practice where income capacity is the primary constraint on borrowing.')
 
 # References
-doc.add_page_break()
 add_heading('References', level=1)
 refs = [
     'Barocas, S. and Selbst, A.D. (2016) "Big data\'s disparate impact", California Law Review, 104(3), pp. 671-732.',
@@ -642,7 +675,26 @@ refs = [
     'Thomas, L.C., Edelman, D.B. and Crook, J.N. (2002) Credit Scoring and Its Applications. Philadelphia: SIAM.',
 ]
 for ref in refs:
-    add_para(ref, size=9)
+    add_para(ref, size=8)
+
+# ===== TIGHTEN SPACING TO FIT PAGE LIMIT =====
+from docx.shared import Emu
+for para in doc.paragraphs:
+    pf = para.paragraph_format
+    pf.space_before = Pt(1)
+    pf.space_after = Pt(1)
+    pf.line_spacing = 1.0
+
+# Shrink images that are too wide (keep within page margins)
+for rel in doc.part.rels.values():
+    pass  # images already sized in add_image calls
+
+# Set page margins to 1 inch
+for section in doc.sections:
+    section.top_margin = Inches(1)
+    section.bottom_margin = Inches(1)
+    section.left_margin = Inches(1)
+    section.right_margin = Inches(1)
 
 # Save
 doc.save('Analysis_Report.docx')
