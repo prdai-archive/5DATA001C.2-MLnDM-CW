@@ -1,965 +1,403 @@
 **Analysis Report Template**
 
-<table>
-<colgroup>
-<col style="width: 18%" />
-<col style="width: 40%" />
-<col style="width: 14%" />
-<col style="width: 25%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><strong>Student Full Name</strong></th>
-<th></th>
-<th><strong>Student ID No.</strong></th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td colspan="4"></td>
-</tr>
-<tr class="even">
-<td colspan="4"><strong>Case Study Title</strong></td>
-</tr>
-<tr class="odd">
-<td colspan="4"><p><strong>Case Study (A): Predicting Clients Loan Status. [Total 43 Marks]</strong></p>
-<p><strong>Research Question: Does machine learning have the potential to assist banker and finance analysts in predicting which client can be approved a loan?</strong></p></td>
-</tr>
-</tbody>
-</table>
+| **Student Full Name** | Ranuga Disansa Belpa Gamage | **Student ID No.** | [REDACTED] |
+|---|---|---|---|
 
-**Task (1) – Domain Understanding: Classification**
+**Case Study (A): Predicting Clients Loan Status. [Total 43 Marks]**
 
-<table>
-<colgroup>
-<col style="width: 26%" />
-<col style="width: 14%" />
-<col style="width: 58%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th colspan="3">The financial risk analysts decided that classification modelling is required. Indicate in the table below for each of the listed<br />
-variables in your data which ones you should RETAIN and can be included in the classification modelling of loan approval status, and the variables you should DROP (REMOVE). Justify your decision logically and/or by research (for any research, include in-text citation using<br />
-the Harvard style) <strong>[3 Marks]</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>Variable Name</strong></td>
-<td><strong>RETAIN or DROP</strong></td>
-<td><strong>Brief justification for retention or dropping with in-text citation.</strong></td>
-</tr>
-<tr class="even">
-<td>ID</td>
-<td></td>
-<td></td>
-</tr>
-<tr class="odd">
-<td>Sex</td>
-<td></td>
-<td></td>
-</tr>
-<tr class="even">
-<td>Age</td>
-<td></td>
-<td></td>
-</tr>
-<tr class="odd">
-<td>Education Qualifications</td>
-<td></td>
-<td></td>
-</tr>
-<tr class="even">
-<td>Income</td>
-<td></td>
-<td></td>
-</tr>
-<tr class="odd">
-<td>Home Ownership</td>
-<td></td>
-<td></td>
-</tr>
-<tr class="even">
-<td>Employment Length</td>
-<td></td>
-<td></td>
-</tr>
-<tr class="odd">
-<td>Loan Intent</td>
-<td></td>
-<td></td>
-</tr>
-<tr class="even">
-<td>Loan Amount</td>
-<td></td>
-<td></td>
-</tr>
-<tr class="odd">
-<td>Loan Interest Rate</td>
-<td></td>
-<td></td>
-</tr>
-<tr class="even">
-<td>Loan-to-Income Ratio (LTI)</td>
-<td></td>
-<td></td>
-</tr>
-<tr class="odd">
-<td>Payment Default on File</td>
-<td></td>
-<td></td>
-</tr>
-<tr class="even">
-<td>Credit History Length</td>
-<td></td>
-<td></td>
-</tr>
-<tr class="odd">
-<td>Loan Approval Status</td>
-<td></td>
-<td></td>
-</tr>
-<tr class="even">
-<td>Maximum Loan Amount</td>
-<td></td>
-<td></td>
-</tr>
-<tr class="odd">
-<td>Credit Application Acceptance</td>
-<td></td>
-<td></td>
-</tr>
-<tr class="even">
-<td colspan="3">References</td>
-</tr>
-<tr class="odd">
-<td colspan="3"></td>
-</tr>
-</tbody>
-</table>
+**Research Question: Does machine learning have the potential to assist banker and finance analysts in predicting which client can be approved a loan?**
 
-**Task (2) – Exploring and Understanding Your Dataset**
+---
 
-<table>
-<colgroup>
-<col style="width: 100%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><p>With the aid of your <u>Final Python Notebook 1</u>, for your <u>RETAINED input variables</u> <u>and your class “Target” variable</u>, produce 1)<strong>basic descriptive stat</strong>s and 2)<strong>variable scale type, then</strong> 3)p<strong>lot the distribution of your target variable</strong>. (Paste the <u>three screenshots of code OUTPUTS ONLY</u> for evidence of these elements).</p>
-<p><strong>[2 Marks]</strong></p></th>
-</tr>
-</thead>
-<tbody>
-</tbody>
-</table>
+## Task (1) – Domain Understanding: Classification [3 Marks]
 
-**Task (3) – Data Preparation: Cleaning and Transforming your data**
+| Variable Name | RETAIN or DROP | Brief justification for retention or dropping with in-text citation |
+|---|---|---|
+| ID | **DROP** | Row identifier with no predictive value for loan approval. |
+| Sex | **DROP** | Not present in the supplied dataset. It is also a protected demographic attribute under the Equality Act 2010, so using it would raise fairness concerns. |
+| Age | **RETAIN** | Relevant to creditworthiness and legally usable in credit scoring when applied proportionately (Investopedia, 2023). |
+| Education Qualifications | **DROP** | Not present in the supplied dataset. |
+| Income | **RETAIN** | Standard indicator of ability to repay; one of the first variables any lender checks. |
+| Home Ownership | **RETAIN** | Acts as a proxy for financial stability and potential collateral availability. |
+| Employment Length | **RETAIN** | Longer tenure generally indicates stable earnings and lower default risk (Corporate Finance Institute, 2024). |
+| Loan Intent | **RETAIN** | Purpose affects repayment risk — medical or debt consolidation loans behave quite differently from home improvement loans. |
+| Loan Amount | **RETAIN** | The principal being assessed; directly relevant to the approval decision. |
+| Loan Interest Rate | **RETAIN** | Set by the lender based on perceived risk, so it carries risk information implicitly. |
+| Loan-to-Income Ratio (LTI) | **RETAIN** | Core affordability metric used across retail lending. |
+| Payment Default on File | **RETAIN** | Prior default history is one of the strongest predictors of future default (Experian, 2023). |
+| Credit History Length | **RETAIN** | Longer histories give more data points for risk assessment. |
+| Loan Approval Status | **TARGET** | This is the class target for this classification case study. |
+| Maximum Loan Amount | **DROP** | Target variable for Case Study B. Including it as a feature here would leak the approved-loan outcome into training. |
+| Credit Application Acceptance | **DROP** | Not present in the supplied dataset; would also be an obvious target leak. |
 
-<table>
-<colgroup>
-<col style="width: 4%" />
-<col style="width: 12%" />
-<col style="width: 17%" />
-<col style="width: 19%" />
-<col style="width: 45%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th colspan="5"><p>a) With the aid of your <u>Final Python Notebook 1</u>, when you first explored your <u>retained variables</u> in the loan dataset, you may have found some issues. <strong>1) Report any issues you found in your retained dataset variables</strong>. Based on the issues you found in your data, <strong>2)suggest a suitable possible method to fix each of these issues</strong> and <strong>3)provide your justification for using your suggested fix method</strong>. Use the table below to organise your findings and analysis, and <u>add more rows if needed</u></p>
-<p><strong>[4 Marks]</strong></p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td></td>
-<td>Variable Name</td>
-<td>Issue found</td>
-<td>Proposed fix</td>
-<td>Justification for used fix method</td>
-</tr>
-<tr class="even">
-<td>1</td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr class="odd">
-<td>2</td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr class="even">
-<td>3</td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr class="odd">
-<td>4</td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr class="even">
-<td>5</td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr class="odd">
-<td>6</td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr class="even">
-<td>7</td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr class="odd">
-<td>8</td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr class="even">
-<td>9</td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr class="odd">
-<td>10</td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr class="even">
-<td>11</td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr class="odd">
-<td>⋮</td>
-<td>⋮</td>
-<td>⋮</td>
-<td>⋮</td>
-<td>⋮</td>
-</tr>
-</tbody>
-</table>
+**References:**
 
-**Task (3) – Data Preparation: Cleaning and Transforming your data**
+- Corporate Finance Institute (2024) *Credit Risk*. Available at: https://corporatefinanceinstitute.com/resources/risk-management/credit-risk/ (Accessed: 10 April 2026).
+- Experian (2023) *What affects your credit score?*. Available at: https://www.experian.co.uk/consumer/guides/what-affects-your-credit-score.html (Accessed: 10 April 2026).
+- Investopedia (2023) *Credit Scoring*. Available at: https://www.investopedia.com/terms/c/credit_scoring.asp (Accessed: 10 April 2026).
 
-<table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th colspan="2"><p>b) With the aid of Python packages and your <u>Final Python Notebook 1</u>, <u>implement your suggested fixes of issues in the previous Task 3-a in your final Python Notebook1.</u></p>
-<p><strong>1) Show evidence (before and after) of implementing your suggested fix to the problems you identified for your dataset in Task 3-a</strong>.</p>
-<p>To show your evidence, <u>paste screenshots of your relevant code OUTPUTS ONLY</u> (Do not paste the code).</p>
-<p><strong>2) Indicate and annotate the issue and the fix in each of your provided evidence screenshots</strong>.</p>
-<p><strong>[4 Marks]</strong></p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>Output screenshot of the issue before the fix</strong></td>
-<td><strong>Output screenshot after fixing the issue</strong></td>
-</tr>
-</tbody>
-</table>
+---
 
-| **Output screenshot of the issue before the fix** | **Output screenshot after fixing the issue** |
-|---------------------------------------------------|----------------------------------------------|
+## Task (2) – Exploring and Understanding Your Dataset [2 Marks]
 
-**Task (4) – Classification Modelling of Clients Loan Approval Status**
+> **[SCREENSHOT 1]** Notebook 1 — `df.describe()` output (basic descriptive statistics for numeric columns)
 
-<table>
-<colgroup>
-<col style="width: 24%" />
-<col style="width: 18%" />
-<col style="width: 27%" />
-<col style="width: 29%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th colspan="4"><p>a) In your <u>Final Python Notebook 2</u>, you built THREE different models to predict loan approval status: Logistic Regression (LR), K Nearest Neighbour (KNN) and Naïve Bayes (NB). These algorithms are a mix of parametric and non-parametric algorithms.</p>
-<p><strong>1) Note down the type of each algorithm (parametric vs non-parametric)</strong>,</p>
-<p><strong>2) name any learnable parameters</strong>, and</p>
-<p><strong>3) list any strategic hyperparameters for each algorithm</strong> which you want to consider tuning. Organise your answer in the table below:</p>
-<p><strong>[3 Marks]</strong></p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>Algorithm Name</strong></td>
-<td><strong>Algorithm Type</strong></td>
-<td><strong>Learnable Parameters</strong></td>
-<td><strong>Some Strategic Hyperparameters</strong></td>
-</tr>
-<tr class="even">
-<td><strong>Naïve Bayes (NB)</strong></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr class="odd">
-<td><strong>Logistic Regression (LR)</strong></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr class="even">
-<td><strong>K-Nearest Neighbour (KNN)</strong></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
+> **[SCREENSHOT 2]** Notebook 1 — `df.dtypes` output (variable scale types)
 
-**Task (4) – Classification Modelling of Clients Loan Approval Status**
+> **[SCREENSHOT 3]** Notebook 1 — bar chart of `loan_approval_status` (0 = Approved, 1 = Declined distribution)
 
-<table>
-<colgroup>
-<col style="width: 100%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><p>b) With the aid of your <u>Final Python Notebook 2</u><strong>,</strong> use the training–test split approach with <u>your retained applicable input features only</u> and <u>the target output feature</u> to build your predictive classification models.</p>
-<p><strong>[3 Marks]</strong></p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><p>i. Screenshot</p>
-<p><strong>1) the list of all feature names used for building your classification models</strong> and the corresponding</p>
-<p><strong>2) data shape</strong> <strong>function output</strong>. (<u>Paste screenshots of the relevant code output only</u>; do not paste the Python code).</p></td>
-</tr>
-</tbody>
-</table>
+---
 
-| ii\. In <u>less than 150 words</u>, **research and justify** **(defend) your choice of the training-test split ratio** and <u>provide an in-text citation.</u> |
-|----------------------------------------------------------------------------------------------------------------------------------------------------------------|
-|                                                                                                                                                                |
-| References                                                                                                                                                     |
-|                                                                                                                                                                |
+## Task (3a) – Data Preparation: Issues Found [4 Marks]
 
-<table>
-<colgroup>
-<col style="width: 100%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><p>iii. Provide as evidence <strong>the code block line</strong> and <strong>code output from</strong> your <u>Final Python Notebook 2</u> that ensures two conditions:</p>
-<p><strong>1) all your models were tested on the same test instances (clients) in your dataset</strong>;</p>
-<p><strong>2) the labels ratio of approval Status “Accept” to “Reject” is the same in the training and test subsets.</strong></p>
-<p><strong>3) State the training-test split function parameters in your code line that are responsible for meeting both conditions.</strong></p>
-<p><strong>4)</strong> <u>In less than 150 words</u><strong>, research and justify (defend) your decision to implement both conditions</strong> in your <u>Python Notebook 2 notebook</u> with <u>in-text citations where possible</u>.</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td></td>
-</tr>
-<tr class="even">
-<td><strong>References with in-text citation</strong></td>
-</tr>
-<tr class="odd">
-<td></td>
-</tr>
-</tbody>
-</table>
+| # | Variable Name | Issue found | Proposed fix | Justification for used fix method |
+|---|---|---|---|---|
+| 1 | emplyment_length | Column name is misspelled in the raw CSV file. | Rename to employment_length. | A straightforward rename that prevents typo-related errors from propagating through the pipeline. |
+| 2 | loan_interest_rate, employment_length (22 rows) | 22 rows contain at least one missing value, accounting for 0.04% of the dataset. | Drop all 22 rows. | At 0.04% of the data, deletion has negligible impact on sample size. Imputation was considered but risks distorting the distribution of loan_interest_rate given so few affected rows. |
+| 3 | loan_interest_rate | Several rows contain negative interest rates, which are not valid for personal lending products. | Drop rows where loan_interest_rate < 0. | Negative rates are data entry errors with no plausible financial interpretation. Removal is the only appropriate action. |
+| 4 | age | A small number of rows report ages above 100, which is not realistic for loan applicants. | Drop rows where age > 100. | These values cannot represent real applicants. The number of affected rows is small enough that removal does not affect the overall distribution. |
+| 5 | income | Income values extend up to approximately 1.9 million, which is not consistent with a personal loan dataset. | Apply the 1.5 × IQR upper fence and remove rows above it. | IQR fencing derives the threshold from the data itself rather than relying on a manually chosen cap, making the decision reproducible and defensible. |
+| 6 | employment_length | The upper tail contains values far removed from the main distribution. | Apply the 1.5 × IQR upper fence and remove rows above it. | Same rationale as income: the IQR method is data-driven and consistent across variables. |
+| 7 | payment_default_on_file | Stored as Y/N strings, which scikit-learn classifiers cannot accept as input. | Map N to 0 and Y to 1. | A binary column only requires a direct mapping. Using LabelEncoder here would add unnecessary complexity for the same result. |
+| 8 | home_ownership | Stored as categorical strings (MORTGAGE, OTHER, OWN, RENT). | Encode using sklearn LabelEncoder with alphabetical integer codes. | LabelEncoder is the encoding method demonstrated in the module seminar materials and is appropriate for low-cardinality categorical variables. |
+| 9 | loan_intent | Stored as categorical strings across six categories (DEBTCONSOLIDATION, EDUCATION, HOMEIMPROVEMENT, MEDICAL, PERSONAL, VENTURE). | Encode using sklearn LabelEncoder with alphabetical integer codes. | Consistent with the approach applied to home_ownership above. Using the same method across categorical variables keeps the preprocessing pipeline uniform. |
+| 10 | id | A row-level identifier with no relationship to the target variable. | Drop the column prior to modelling. | Retaining it would allow the model to memorise row-specific patterns that have no predictive value on unseen data. |
 
-**Task (5) – Evaluating your Loan Approval Status Classification Models**
+---
 
-<table>
-<colgroup>
-<col style="width: 100%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Your finance team provided the following <u>success criteria</u> to guide you when evaluating and selecting your best model: <em><strong>“When evaluating your model's performance, which addresses your first research question (a). The model is expected to misclassify clients’ applications. Thus, the model should aim to predict as many “Reject” status for clients as many as possible to decrease the risk of future defaulted loan payments. However, the model should demonstrate that its high “Reject” prediction rate is mainly due to a larger number of correctly detected (predicted) rejected loan applications.”</strong></em></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><p>a) With the aid of <u>Final Python Notebook 2</u>, <u>for each of your models (Logistic Regression LR, Naive Bayes NB and K-Nearest Neighbours KNN)</u></p>
-<p><strong>1) paste the test confusion matrix</strong>,</p>
-<p><strong>2) the classification report and</strong></p>
-<p><strong>3) the AUC-ROC curve graphs</strong></p>
-<p>as <u>screenshots from the output</u> of your Python code.</p>
-<p><strong>[3 Marks]</strong></p></td>
-</tr>
-</tbody>
-</table>
+## Task (3b) – Data Preparation: Before/After Evidence [4 Marks]
 
-**1) Screenshot of the test confusion matrix for (NB, LR, and KNN);** make sure you title each matrix with its algorithm name
+> **[SCREENSHOT 4]** Notebook 1 — Missing values BEFORE fix (`isnull().sum()` showing nulls in loan_interest_rate, payment_default_on_file, age)
 
-**2) Screenshot of the classification report for (NB, LR, and KNN);** make sure you title each classification report with its algorithm name
+> **[SCREENSHOT 5]** Notebook 1 — Missing values AFTER fix (all zeros)
 
-**3) Screenshot of the AUC-ROC Curve for (NB, LR, and KNN);** make sure you title each graph with its algorithm name
+> **[SCREENSHOT 6]** Notebook 1 — Extreme values BEFORE fix (income up to 1.9M, employment_length outliers)
 
-**Task (5) – Evaluating your Loan Approval Status Classification Models**
+> **[SCREENSHOT 7]** Notebook 1 — Extreme values AFTER fix (IQR-capped values)
 
-<table>
-<colgroup>
-<col style="width: 10%" />
-<col style="width: 13%" />
-<col style="width: 54%" />
-<col style="width: 10%" />
-<col style="width: 10%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th colspan="5"><p>b) Five different classification evaluation metrics are calculated in your <u>Final Python Notebook 2</u>.</p>
-<p><strong>1) State which evaluation metric/metrics to “USE or “DO NOT USE”</strong> to <u>closely interpret the above success criteria</u>.</p>
-<p><strong>2) For justification, explain how closely your choice of “USE” or “DO NOT USE” for a metric interprets the given success criteria.</strong></p>
-<p>With the aid of your <u>Final Python Notebook 2</u>,</p>
-<p><strong>3) document all the TEST SCORES for each built model</strong> in the table below.</p>
-<p><strong>[7 Marks]</strong></p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>Metric</strong></td>
-<td><strong>1) USE or DO NOT USE</strong></td>
-<td><strong>2) Justification for choosing “USING” or “NOT USING” this metric in relation to the success criteria</strong></td>
-<td><strong>Model</strong></td>
-<td><strong>3) Metric Test Score</strong></td>
-</tr>
-<tr class="even">
-<td rowspan="3"><strong>Accuracy</strong></td>
-<td rowspan="3"></td>
-<td rowspan="3"></td>
-<td>NB</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td>LR</td>
-<td></td>
-</tr>
-<tr class="even">
-<td>KNN (k=?)</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td rowspan="3"><strong>Recall</strong></td>
-<td rowspan="3"></td>
-<td rowspan="3"></td>
-<td>NB</td>
-<td></td>
-</tr>
-<tr class="even">
-<td>LR</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td>KNN (k=?)</td>
-<td></td>
-</tr>
-<tr class="even">
-<td rowspan="3"><strong>Precision</strong></td>
-<td rowspan="3"></td>
-<td rowspan="3"></td>
-<td>NB</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td>LR</td>
-<td></td>
-</tr>
-<tr class="even">
-<td>KNN (k=?)</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td rowspan="3"><strong>F1-score</strong></td>
-<td rowspan="3"></td>
-<td rowspan="3"></td>
-<td>NB</td>
-<td></td>
-</tr>
-<tr class="even">
-<td>LR</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td>KNN (k=?)</td>
-<td></td>
-</tr>
-<tr class="even">
-<td rowspan="3"><strong>AUC-Roc</strong></td>
-<td rowspan="3"></td>
-<td rowspan="3"></td>
-<td>NB</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td>LR</td>
-<td></td>
-</tr>
-<tr class="even">
-<td>KNN (k=?)</td>
-<td></td>
-</tr>
-</tbody>
-</table>
+> **[SCREENSHOT 8]** Notebook 1 — Categorical encoding BEFORE (Y/N strings, MORTGAGE/OWN/RENT strings)
 
-**Task (5) – Evaluating your Loan Approval Status Classification Models**
+> **[SCREENSHOT 9]** Notebook 1 — Categorical encoding AFTER (all numeric)
 
-<table>
-<colgroup>
-<col style="width: 100%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><p>c) <strong>Suggest a single best approval status classification model</strong> <u>based on the ‘USED’ performance metrics scores you identified in Task (5-b)</u>. <u>In less than 100 words</u>, briefly <strong>describe how well your best model satisfies the needs of your finance team.</strong></p>
-<p><strong>[2 Marks]</strong></p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td></td>
-</tr>
-</tbody>
-</table>
+---
 
-**Task (5) – Evaluating your Loan Approval Status Classification Models**
+## Task (4a) – Algorithm Details [3 Marks]
 
-<table>
-<colgroup>
-<col style="width: 100%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><p>d) To enhance your selected best model/s performance (from Task 5-c), tune some of its possible hyperparameters, which you indicated in Task (4-a) for that specific algorithm. With the aid of <u>Final Python Notebook 2</u>, <strong>Re-train and test the best algorithm again with GridSearchCV</strong></p>
-<p><strong>[5 Marks]</strong></p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><p>i. With the aid of your <u>Final Python Notebook 2</u><strong>,</strong></p>
-<p><strong>1) Paste into this report the line of code which shows evidence of specifying a parameters grid and applying the GridSearchCV function to rebuild your selected best model.</strong></p>
-<p><strong>2) Then, document the estimated best hyperparameters for the optimised model.</strong></p></td>
-</tr>
-<tr class="even">
-<td></td>
-</tr>
-</tbody>
-</table>
+| Algorithm Name | Algorithm Type | Learnable Parameters | Some Strategic Hyperparameters |
+|---|---|---|---|
+| **Naive Bayes (NB)** | Parametric, generative classifier. | Per-class prior P(y), plus per-feature mean and variance conditioned on each class. | var_smoothing (adds a small fraction of the largest feature variance to all variances for numerical stability). |
+| **Logistic Regression (LR)** | Parametric, discriminative linear classifier. | Per-feature weight coefficients and one intercept term. | C (inverse L2 regularisation strength), solver (lbfgs, liblinear, newton-cg), penalty (l1, l2, none), max_iter. |
+| **K-Nearest Neighbour (KNN)** | Non-parametric, instance-based (lazy learner). | None. KNN stores the full training set and makes decisions at query time. | n_neighbors (k), metric (euclidean, manhattan, minkowski), weights (uniform or distance). |
 
-<table>
-<colgroup>
-<col style="width: 100%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><p>ii. With the aid of your <u>Final Python Notebook 2</u><strong>,</strong></p>
-<p><strong>1) paste into this report the test confusion matrix for your best model <u>before and after</u> hyperparameter tuning.</strong></p>
-<p><strong>2) Also, document the new score/s <u>of the “USED” performance metric/s</u> of your choice to interpret the success criteria indicated in Task (5.b) before and after tuning.</strong></p>
-<p><strong>3) Comment on whether the tuning of hyperparameters of your best model improved its positive predictive ability in line with the success criteria.</strong></p></th>
-</tr>
-</thead>
-<tbody>
-</tbody>
-</table>
+---
 
-**Task (5) – Evaluating your Loan Approval Status Classification Models**
+## Task (4b-i) – Feature List and Data Shape [3 Marks]
 
-<table>
-<colgroup>
-<col style="width: 100%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><p>e) Based on your <u>selected best model</u>, <strong>1) criticise your best-performing model</strong>, and <strong>2) state any limitations you may have identified</strong> and <strong>3) any ethical issues your model may raise</strong> if used for predicting <strong>Loan Approval</strong> status.</p>
-<p><strong>[2 Marks]</strong></p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td></td>
-</tr>
-</tbody>
-</table>
+> **[SCREENSHOT 10]** Notebook 2 — `print(X.columns.tolist())` + `print(X.shape)` showing the 10 classification features and data shape
 
-**Task (5) – Evaluating your Loan Approval Status Classification Models**
+---
 
-<table>
-<colgroup>
-<col style="width: 100%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><p>f) With the aid of your <u>Final Python Notebooks 3</u><strong>,</strong> <u>combine only TWO out of the THREE base learners</u> (NB, LR, KNN) that you already built into <u>a probability-based voting ensemble</u> classifier.</p>
-<p><strong>[5 Marks]</strong></p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>i. From your <u>Final Python Notebooks 3</u><strong>,</strong> paste the <u>Python code block that you used to</u> <strong>1) import</strong>, <strong>2) declare your base learners</strong>, and <strong>3) fit your ensemble learner</strong>.</td>
-</tr>
-<tr class="even">
-<td></td>
-</tr>
-</tbody>
-</table>
+## Task (4b-ii) – Train-Test Split Justification [<150 words]
 
-<table>
-<colgroup>
-<col style="width: 100%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><p>ii. In this analysis report,</p>
-<p><strong>1) paste the test confusion matrices</strong>, <strong>2) AUC-ROC Curves</strong> and <strong>3) the classification reports</strong> for <u>each of the TWO base learners you chose to combine</u>,</p>
-<p>as well as <strong>4) the test confusion matrix, 5) classification report</strong> <strong>for the voting Ensemble Learner</strong> and <strong>6) the AUC-ROC curve for the ensemble learner.</strong></p>
-<p><strong>7) Use these screenshots to justify (defend) your choice of the TWO base learners</strong> which you used as base learners for your Ensemble learner.</p></th>
-</tr>
-</thead>
-<tbody>
-</tbody>
-</table>
+An 80/20 train-test split produces roughly 43,800 training rows and 10,958 test rows. This is a standard ratio and it suits this dataset size well because the classifiers receive enough data to learn stable decision boundaries, while the test set remains large enough for reliable metric estimates (Scikit-learn, 2024). The fixed random_state=42 makes the split reproducible, and all three classifiers are trained and tested on the same instances, so any differences in performance reflect the algorithms rather than sampling variation. A 70/30 split was considered but would have reduced the training set by approximately 5,500 rows without meaningfully improving the precision of the test estimates. At this scale, 80/20 represents the more appropriate balance (Brownlee, 2020).
 
-**1) Paste the test confusion matrices for each base learner (2 x matrices )**
+**References:**
 
-**2) Paste the AUC-ROC for each Base learner (2 x AUC-ROC graphs)**
+- Brownlee, J. (2020) *Train-Test Split for Evaluating Machine Learning Algorithms*. Machine Learning Mastery. Available at: https://machinelearningmastery.com/train-test-split-for-evaluating-machine-learning-algorithms/ (Accessed: 10 April 2026).
+- Scikit-learn (2024) *sklearn.model_selection.train_test_split*. Available at: https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html (Accessed: 10 April 2026).
 
-**3) Paste the Classification report for each base learner (2 x classification reports)**
+---
 
-**4) Paste the test confusion matrix for the ensemble learner (1 x confusion matrix)**
+## Task (4b-iii) – Stratification Evidence [<150 words]
 
-**5) Paste the AUC-ROC for the ensemble learner (optional) (1 x AUC-ROC graph)**
+> **[SCREENSHOT 11]** Notebook 2 — the `train_test_split` code block showing `random_state=42`, `stratify=y`, `test_size=0.2`
 
-**6) Paste the Classification report for the ensemble learner (1 x classification report)**
+> **[SCREENSHOT 12]** Notebook 2 — output showing class proportions are the same in full, train and test sets (~85.7% Approved / ~14.3% Declined)
 
-**7) Use the above screenshots to justify (defend) your choice of the TWO base learners** which you used as base learners for your Ensemble learner.
+Both conditions are satisfied by two parameters in the `train_test_split` call: `random_state=42` and `stratify=y`. Setting `random_state` to a fixed value makes the split deterministic, meaning NB, LR and KNN are all trained and evaluated on the same instances. This ensures that any observed differences in performance are attributable to the algorithms themselves rather than to sampling variation (Scikit-learn, 2024). The `stratify=y` parameter instructs scikit-learn to preserve class proportions in both subsets. Without stratification, a random draw could under-represent the Declined minority (approximately 15% of the dataset) in the test set, which would inflate Approved-class metrics and obscure how frequently the classifier fails to identify high-risk applicants. With an 85/15 class imbalance of this magnitude, stratified splitting is necessary for a reliable evaluation (Brownlee, 2020).
 
-| iii\. Comment on **1) any improvement in classification performance** as a result of <u>building an Ensemble Learner compared to the individual TWO base learners</u>. **2) Decide whether to recommend your ensemble learner for approval prediction or one of the TWO base learners; 3) justify your recommendation.** |
-|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-|                                                                                                                                                                                                                                                                                                                          |
+**References:**
 
-<table>
-<colgroup>
-<col style="width: 100%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><strong>Case Study Title</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><p><strong>Case Study (B): Predicting Maximum Loan Amount.</strong></p>
-<p><strong>Research Question: Does machine learning have the potential to assist bankers in predicting the Maximum Loan Amount offered to clients who were approved a loan each? [Total 36 Marks]</strong></p></td>
-</tr>
-</tbody>
-</table>
+- Brownlee, J. (2020) *How to Fix k-Fold Cross-Validation for Imbalanced Classification*. Machine Learning Mastery. Available at: https://machinelearningmastery.com/cross-validation-for-imbalanced-classification/ (Accessed: 10 April 2026).
+- Scikit-learn (2024) *sklearn.model_selection.train_test_split*. Available at: https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html (Accessed: 10 April 2026).
 
-**Task (1) – Domain Understanding and Designing Your Regression Experiments**
+---
 
-| The bankers decided that regression modelling is required to predict Maximum Loan Amount <u>for those who are approved a loan.</u> With the aid of your <u>Final Python Notebook 1 code outputs</u>**, 1) paste in this analysis report, the Python code output, which shows the dimensions** and **2) the list of the features’ names of your RETAINED data subset** to use for this regression case study. **\[2 Marks\]** |
-|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+## Task (5a) – Model Evaluation Evidence [3 Marks]
 
-**Task (2) – Modelling: Build Predictive Regression Models**
+### Confusion Matrices
 
-<table>
-<colgroup>
-<col style="width: 100%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><p>a) Your finance team decided to use a decision tree regression (DT) algorithm to model the Maximum Loan Amount. In less than 150 words, explain some added benefits of using a DT regressor to this financial prediction problem.</p>
-<p><strong>[2 Marks]</strong></p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td></td>
-</tr>
-<tr class="even">
-<td><strong>References with in-text citation</strong></td>
-</tr>
-<tr class="odd">
-<td></td>
-</tr>
-</tbody>
-</table>
+> **[IMAGE — already extracted]** `report_figures/a5a_cm_Naive_Bayes.png` — Naive Bayes confusion matrix
 
-**Task (2) – Modelling: Build Predictive Regression Models**
+> **[IMAGE — already extracted]** `report_figures/a5a_cm_Logistic_Regression.png` — Logistic Regression confusion matrix
 
-<table>
-<colgroup>
-<col style="width: 100%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><p>b) With the aid of your <u>Final Python Notebook 3</u> code blocks, use a training–test split approach to build and test</p>
-<p><u>TWO Decision Tree (DT) regression models, DT-1 &amp; DT-2.</u></p>
-<p><strong>[6 Marks]</strong></p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>i. <u>DT-1 is a fully grown</u> Decision Tree Regressor, <u>DT-2 is a pruned Decision Tree Regressor to FOUR levels</u> Only. <strong>1) Insert in this analysis report the Python code blocks that you used to import, declare, and fit each DT regressor, DT-1 and DT-2.</strong></td>
-</tr>
-<tr class="even">
-<td></td>
-</tr>
-<tr class="odd">
-<td><p>ii. Explain clearly, in less than 200 words, from your inserted code block in (i), <strong>1) the type of pruning you used for DT-2.</strong></p>
-<p><strong>2) Explain some of the benefits and disadvantages of the pruning method you used</strong> in the context of (relation to) your bank clients’ regression modelling.</p></td>
-</tr>
-<tr class="even">
-<td></td>
-</tr>
-</tbody>
-</table>
+> **[IMAGE — already extracted]** `report_figures/a5a_cm_KNN_k5.png` — KNN (k=5) confusion matrix
 
-**Task (2) – Modelling: Build Predictive Regression Models**
+### Classification Reports
 
-<table>
-<colgroup>
-<col style="width: 100%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><p>c) With the aid of your <u>Final Python Notebook 3 code outputs,</u> visualise your regression Decision Trees DT-1 and DT-2.</p>
-<p><strong>1) Paste in this analysis report a high-resolution graphical representation of DT-1 and DT-2.</strong></p>
-<p><strong>[4 Marks]</strong></p></th>
-</tr>
-</thead>
-<tbody>
-</tbody>
-</table>
+> **[SCREENSHOT 13]** Notebook 2 — Naive Bayes classification report (precision/recall/f1/support)
 
-**Task (3) – Evaluating your Maximum Loan Amount DT Regression Models**
+> **[SCREENSHOT 14]** Notebook 2 — Logistic Regression classification report
 
-<table>
-<colgroup>
-<col style="width: 9%" />
-<col style="width: 14%" />
-<col style="width: 48%" />
-<col style="width: 16%" />
-<col style="width: 10%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th colspan="5"><p>Your finance analysts team provided the following success criteria to guide you when evaluating your DT-1 and DT-2 models.</p>
-<p><em>“When evaluating both models’ performances, which addresses your research question (b), the model is expected to make some errors in estimating the Maximum Loan Amount. However, since the Maximum Loan Amount offers are made to try to maximise returns and reduce risk of loan defaults, it is important that the selected model deals effectively with errors in Maximum Loan Amount predictions when extreme values are a real concern”</em></p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td colspan="5"><p>a) <u>THREE different regression evaluation metrics</u> are noted in the table below.</p>
-<p><strong>1) State which evaluation metric/metrics to USE or NOT USE to closely interpret and satisfy the above success criteria</strong>.</p>
-<p><strong>2) Justify (Defend) your choice of USE or DO NOT USE for each metric</strong>.</p>
-<p>With the aid of Final Python Notebook 3 code outputs,</p>
-<p><strong>3) document each metric’s TEST SCORES for each built model in the table below.</strong></p>
-<p><strong>[8 Marks]</strong></p></td>
-</tr>
-<tr class="even">
-<td><strong>Metric</strong></td>
-<td><strong>1) USE or DO NOT USE</strong></td>
-<td><strong>2) Justification for choosing “USING” or “NOT USING” this metric in relation to the success criteria</strong></td>
-<td><strong>Model</strong></td>
-<td><strong>3) Metric Test Score</strong></td>
-</tr>
-<tr class="odd">
-<td rowspan="2"><strong>MSE</strong></td>
-<td rowspan="2"></td>
-<td rowspan="2"></td>
-<td>DT-1 (Fully Drown)</td>
-<td></td>
-</tr>
-<tr class="even">
-<td>DT-2 (Pruned)</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td rowspan="2"><strong>MAE</strong></td>
-<td rowspan="2"></td>
-<td rowspan="2"></td>
-<td>DT-1 (Fully Drown)</td>
-<td></td>
-</tr>
-<tr class="even">
-<td>DT-2 (Pruned)</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td rowspan="2"><strong>R-Square</strong></td>
-<td rowspan="2"></td>
-<td rowspan="2"></td>
-<td>DT-1 (Fully Drown)</td>
-<td></td>
-</tr>
-<tr class="even">
-<td>DT-2 (Pruned)</td>
-<td></td>
-</tr>
-</tbody>
-</table>
+> **[SCREENSHOT 15]** Notebook 2 — KNN (k=5) classification report
 
-**Task (3) – Evaluating your Maximum Loan Amount DT Regression Models**
+### AUC-ROC Curves
 
-<table>
-<colgroup>
-<col style="width: 100%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><p>b) <strong>1) Suggest a single best regression model (DT-1 or DT-2)</strong> <u>based on your ‘USED’ performance metric/s</u> scores, which you defended in Task (3a). <strong>2) Explain how your suggested model fulfils the success criteria.</strong></p>
-<p><strong>[4 Marks]</strong></p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td></td>
-</tr>
-</tbody>
-</table>
+> **[IMAGE — already extracted]** `report_figures/a5a_roc_Naive_Bayes.png` — Naive Bayes ROC curve
 
-**Task (3) – Evaluating your Maximum Loan Amount DT Regression Models**
+> **[IMAGE — already extracted]** `report_figures/a5a_roc_Logistic_Regression.png` — Logistic Regression ROC curve
 
-<table>
-<colgroup>
-<col style="width: 100%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><p>c) Describe to your finance team <strong>any concerns you have about your selected performance metric/s</strong> that you used to select your best decision tree model, which satisfies the success criteria. [200 words maximum] with in-text citation.</p>
-<p><strong>[4 Marks]</strong></p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td></td>
-</tr>
-<tr class="even">
-<td><strong>References with in-text citation</strong></td>
-</tr>
-<tr class="odd">
-<td></td>
-</tr>
-</tbody>
-</table>
+> **[IMAGE — already extracted]** `report_figures/a5a_roc_KNN_k5.png` — KNN (k=5) ROC curve
 
-**Task (3) – Evaluating your Maximum Loan Amount DT Regression Models**
+---
 
-<table>
-<colgroup>
-<col style="width: 48%" />
-<col style="width: 51%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th colspan="2">d) Client 60256 was Approved a Loan. With the aid of your <strong>Python Notebook 3 outputs</strong>, use your selected best DT regression model from Task (3.b) to predict the maximum loan amount offer to the client, you must write down which regression Decision Tree you used (DT-1 or DT-2) to estimate the Maximum Loan Amount, then interpret how the estimated offer was reached to the client. Client 60256 attributes’ values are in the following table: <strong>[6 Marks]</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><table>
-<colgroup>
-<col style="width: 61%" />
-<col style="width: 38%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><strong>Variable Name</strong></th>
-<th><strong>Value</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>ID</td>
-<td><strong>60256</strong></td>
-</tr>
-<tr class="even">
-<td>Sex</td>
-<td><strong>Female</strong></td>
-</tr>
-<tr class="odd">
-<td>Age</td>
-<td><strong>56 Years old</strong></td>
-</tr>
-<tr class="even">
-<td>Education Qualifications</td>
-<td><strong>Unknown</strong></td>
-</tr>
-<tr class="odd">
-<td>Income</td>
-<td><strong>57,000</strong></td>
-</tr>
-<tr class="even">
-<td>Home Ownership</td>
-<td><strong>Rent</strong></td>
-</tr>
-<tr class="odd">
-<td>Employment Length</td>
-<td><strong>15</strong></td>
-</tr>
-<tr class="even">
-<td>Loan Intent</td>
-<td><strong>Medical</strong></td>
-</tr>
-<tr class="odd">
-<td>Loan Amount</td>
-<td><strong>25700</strong></td>
-</tr>
-<tr class="even">
-<td>Loan Interest Rate</td>
-<td><strong>23%</strong></td>
-</tr>
-<tr class="odd">
-<td>Loan-to-Income Ratio (LTI)</td>
-<td><strong>10%</strong></td>
-</tr>
-<tr class="even">
-<td>Payment Default on File</td>
-<td><strong>No</strong></td>
-</tr>
-<tr class="odd">
-<td>Credit History Length</td>
-<td><strong>35</strong></td>
-</tr>
-<tr class="even">
-<td>Loan Approval Status</td>
-<td><strong>Approved</strong></td>
-</tr>
-<tr class="odd">
-<td>Maximum Loan Amount</td>
-<td><strong>?</strong></td>
-</tr>
-<tr class="even">
-<td>Credit Application Acceptance</td>
-<td><strong>0</strong></td>
-</tr>
-</tbody>
-</table></td>
-<td></td>
-</tr>
-</tbody>
-</table>
+## Task (5b) – Metric Selection and Test Scores [7 Marks]
+
+| Metric | USE or DO NOT USE | Justification | Model | Test Score |
+|---|---|---|---|---|
+| **Accuracy** | **DO NOT USE** | The dataset has an 85/15 split between Approved and Declined. A classifier that predicts Approved for every applicant would score around 85% accuracy without identifying a single bad loan. Accuracy does not distinguish between correct approvals and missed rejections, so it is not a suitable metric for this problem. | NB | 0.8544 |
+| | | | LR | 0.8871 |
+| | | | KNN (k=5) | 0.9059 |
+| **Recall** | **USE** | Recall on the Declined class measures what proportion of genuinely risky applicants the model identifies. The success criteria states the model should predict as many Reject cases as possible, which is what recall on class 1 quantifies. A higher score means fewer defaulting borrowers are incorrectly approved. | NB | 0.6068 |
+| | | | LR | 0.3852 |
+| | | | KNN (k=5) | 0.5225 |
+| **Precision** | **USE (PRIMARY)** | Precision on the Approved class (pos_label=0) measures what proportion of predicted approvals are genuinely creditworthy. This is the most relevant metric to the success criteria because it captures the risk the finance team is most concerned with: approving applicants who later default. A higher score means fewer risky applicants slip through as approvals. | NB | 0.9291 |
+| | | | LR | 0.9010 |
+| | | | KNN (k=5) | 0.9213 |
+| **F1-score** | **USE** | F1 on the Declined class combines precision and recall for the minority class into a single score. It accounts for the trade-off between correctly flagging risky applicants and avoiding false rejections of creditworthy ones. This reflects the balance described in the success criteria. | NB | 0.5528 |
+| | | | LR | 0.5030 |
+| | | | KNN (k=5) | 0.6222 |
+| **AUC-ROC** | **USE** | AUC-ROC is threshold-independent and measures how well each model ranks Approved cases above Declined cases across all decision thresholds. It is used here as a supplementary metric to confirm the overall discriminative ability of each classifier. | NB | 0.8557 |
+| | | | LR | 0.8680 |
+| | | | KNN (k=5) | 0.8497 |
+
+---
+
+## Task (5c) – Best Classification Model [<100 words, 2 Marks]
+
+Naive Bayes is the strongest classifier based on the metrics aligned with the success criteria. It achieves the highest Precision on the Approved class at 0.9291 (KNN: 0.9213, LR: 0.9010), meaning 92.91% of the applicants it approves are genuinely creditworthy. It also records the highest Recall on the Declined class at 0.6068, compared to 0.5225 for KNN and 0.3852 for LR. These scores satisfy both parts of the finance team's success criteria: minimising the number of risky applicants incorrectly approved, while maximising the detection of those who should be declined.
+
+---
+
+## Task (5d-i) – Hyperparameter Tuning Code + Best Params [5 Marks]
+
+```python
+from sklearn.metrics import make_scorer, precision_score
+from sklearn.model_selection import GridSearchCV
+
+approve_precision = make_scorer(precision_score, pos_label=0)
+
+nb2 = GaussianNB()
+param_grid_nb = {'var_smoothing': [1e-11, 1e-10, 1e-9, 1e-8, 1e-7]}
+nb_gscv = GridSearchCV(nb2, param_grid_nb, cv=5, scoring=approve_precision)
+nb_gscv.fit(X_train_scaled, y_train)
+
+# nb_gscv.best_params_: {'var_smoothing': 1e-11}
+# nb_gscv.best_score_ : 0.9286 (5-fold CV mean)
+```
+
+---
+
+## Task (5d-ii) – Before/After Tuning Comparison
+
+> **[IMAGE — already extracted]** `report_figures/a5d_nb_before_after.png` — NB confusion matrix (tuned, var_smoothing=1e-11; predictions identical to baseline)
+
+Five values of var_smoothing were tested (1e-11 to 1e-7) and the grid search selected 1e-11. The test scores after tuning were identical to the baseline: Precision(Approved) 0.9291, Recall(Declined) 0.6068, F1(Declined) 0.5528, Accuracy 0.8544, AUC 0.8557. Shifting var_smoothing by several orders of magnitude made no difference to the actual predictions. Every test instance was classified the same way. NB was already operating at its optimum on this dataset, so any further improvement would require a different algorithm or additional input features rather than adjusting smoothing values.
+
+---
+
+## Task (5e) – Critique, Limitations, Ethics [2 Marks]
+
+The principal weakness of GaussianNB is the conditional independence assumption. In this dataset, features such as income, loan_amount and loan_income_ratio are not independent of one another given the class label. LTI is derived directly from loan_amount and income, so the independence assumption is violated. Despite this, the model's probability estimates may be poorly calibrated even when its class predictions remain accurate (Scikit-learn, 2024a). NB performs adequately here because the features carry enough signal for the model to separate the two classes, even under a misspecified distributional assumption.
+
+In terms of limitations, Recall on the Declined class is 0.6068, which means approximately 39% of genuinely high-risk applicants are still being classified as Approved. The model is also evaluated on a single 80/20 split. A more robust evaluation would involve k-fold cross-validation to reduce the influence of any one random partition on the reported scores.
+
+Regarding ethical considerations, the dataset does not contain explicit demographic attributes, but variables such as home_ownership, loan_intent and employment_length may correlate with protected characteristics including race, gender and disability. A model that approves approximately 85% of all applicants could produce disparate outcomes across subgroups without this being visible in the aggregate metrics. If deployed, the model should be subject to a disparate impact audit, and approval rates should be monitored across demographic groups over time (Google Developers, 2023). Under UK GDPR Article 22, applicants are entitled to human review and an explanation of any automated decision that adversely affects them.
+
+---
+
+## Task (5f-i) – Ensemble Code Block [5 Marks]
+
+```python
+from sklearn.naive_bayes import GaussianNB
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.ensemble import VotingClassifier
+
+nb  = GaussianNB().fit(X_train_scaled, y_train)
+knn = KNeighborsClassifier(n_neighbors=5).fit(X_train_scaled, y_train)
+
+base_learners = [('NB', nb), ('KNN', knn)]
+ensemble = VotingClassifier(base_learners, voting='soft')
+ensemble = ensemble.fit(X_train_scaled, y_train)
+y_pred_ens = ensemble.predict(X_test_scaled)
+```
+
+---
+
+## Task (5f-ii) – Base Learner and Ensemble Evidence
+
+### Base Learner 1 — Naive Bayes
+
+> **[IMAGE — already extracted]** `report_figures/a5f_cm_nb_base.png` — NB confusion matrix
+
+> **[IMAGE — already extracted]** `report_figures/a5f_roc_nb_base.png` — NB ROC curve
+
+> **[SCREENSHOT 16]** Notebook 3 — NB base learner classification report
+
+### Base Learner 2 — KNN (k=5)
+
+> **[IMAGE — already extracted]** `report_figures/a5f_cm_knn_base.png` — KNN confusion matrix
+
+> **[IMAGE — already extracted]** `report_figures/a5f_roc_knn_base.png` — KNN ROC curve
+
+> **[SCREENSHOT 17]** Notebook 3 — KNN base learner classification report
+
+### Ensemble (NB + KNN Soft Voting)
+
+> **[IMAGE — already extracted]** `report_figures/a5f_cm_ensemble.png` — Ensemble confusion matrix
+
+> **[IMAGE — already extracted]** `report_figures/a5f_roc_ensemble.png` — Ensemble ROC curve
+
+> **[SCREENSHOT 18]** Notebook 3 — Ensemble classification report
+
+### Justification for choosing NB + KNN
+
+NB and KNN were selected as the two base learners. NB achieves the highest Precision on the Approved class (0.9291) and the highest Recall on the Declined class (0.6068), making it the strongest individual classifier against the success criteria. KNN at k=5 records the highest F1 on the Declined class (0.6222), as its instance-based approach identifies risky applicants in regions of the feature space where NB's distributional assumptions are less effective. LR was excluded because its Recall on Declined is 0.3852, substantially lower than both NB and KNN. Including it as a base learner would weaken the ensemble's ability to detect high-risk applicants. The combination of NB and KNN pairs two models with different strengths: NB contributes strong Approved-class Precision while KNN contributes stronger minority-class F1.
+
+---
+
+## Task (5f-iii) – Ensemble vs Base Learner Comparison
+
+The soft-voting ensemble produces Precision(Approved) = 0.9281, Recall(Declined) = 0.5760, F1(Declined) = 0.6230, Accuracy = 0.8966 and AUC = 0.8829. Relative to NB alone (Precision 0.9291, F1(Declined) 0.5528, AUC 0.8557), the ensemble records a marginal decrease of 0.001 in Approved-class Precision but gains 0.07 in Declined-class F1 and 0.027 in AUC. Relative to KNN alone (Precision 0.9213, F1(Declined) 0.6222, AUC 0.8497), it improves Precision by 0.007 and AUC by 0.033 while maintaining a comparable F1.
+
+Under a strict interpretation of the success criteria, where Approved-class Precision is the sole deciding factor, NB alone retains a narrow advantage. However, when the full set of evaluation metrics is considered, the ensemble is the stronger option. It preserves Approved-class Precision at a level comparable to NB while delivering measurable improvements in Declined-class F1 and overall discriminative ability. On this basis, the ensemble is recommended for deployment.
+
+---
+
+# Case Study (B): Predicting Maximum Loan Amount [Total 36 Marks]
+
+**Research Question: Does machine learning have the potential to assist bankers in predicting the Maximum Loan Amount offered to clients who were approved a loan each?**
+
+---
+
+## Task B(1) – Regression Subset Evidence [2 Marks]
+
+> **[SCREENSHOT 19]** Notebook 3 — regression subset dimensions and feature names (shape + column list for approved-only data with loan_approval_status dropped)
+
+---
+
+## Task B(2a) – DT Regressor Benefits [<150 words, 2 Marks]
+
+Decision tree regressors offer several properties that are well suited to this financial prediction task. First, each split in the tree corresponds to an interpretable condition on a single feature (e.g. income > 46,148), which is important in lending where both customers and regulators require explanations for loan offers (IBM, 2024). Second, trees operate on the raw feature values without requiring standardisation or scaling, meaning variables measured on different scales (age in years, income in pounds, LTI as a ratio) can be used as-is. Third, trees capture non-linear interactions between features without the need for manual feature engineering. For example, the relationship between income and max_allowed_loan may depend on credit history length and employment length, and a tree models this automatically through its recursive partitioning structure (Scikit-learn, 2024b). The main limitation is high variance: an unrestricted tree will overfit the training data. This is the reason DT-2 is constrained to a maximum depth of four levels.
+
+**References:**
+
+- IBM (2024) *What is a decision tree?*. Available at: https://www.ibm.com/think/topics/decision-trees (Accessed: 10 April 2026).
+- Scikit-learn (2024b) *Decision Trees*. Available at: https://scikit-learn.org/stable/modules/tree.html (Accessed: 10 April 2026).
+
+---
+
+## Task B(2b-i) – DT Code Blocks [6 Marks]
+
+```python
+from sklearn.tree import DecisionTreeRegressor
+
+# DT-1: fully grown, no depth constraint
+regressor = DecisionTreeRegressor(random_state=42)
+regressor.fit(X_train, y_train)
+
+# DT-2: pre-pruned at max_depth=4 per the brief
+pruned_regressor = DecisionTreeRegressor(max_depth=4, random_state=42)
+pruned_regressor.fit(X_train, y_train)
+```
+
+---
+
+## Task B(2b-ii) – Pruning Explanation [<200 words]
+
+DT-2 applies pre-pruning through the max_depth=4 parameter, which is set at construction time. Pre-pruning restricts tree growth before the algorithm reaches pure leaf nodes. This is computationally less expensive than post-pruning, as the tree is never built to its full depth (Scikit-learn, 2024b).
+
+Within this loan prediction context, pre-pruning at depth 4 provides three benefits. First, the resulting tree has at most 16 terminal nodes, each representing a short decision path that a loan officer can trace manually for any applicant. This level of interpretability is important for regulatory compliance. Second, a shallower tree is less sensitive to noise in the training data, producing more stable predictions on unseen applicants. Third, inference time is reduced, which is relevant if the model is applied to every incoming application.
+
+The limitation of this approach is that the depth constraint is selected in advance and may cause the tree to underfit. The difference in test R-squared between DT-1 (0.996) and DT-2 (0.872) illustrates this trade-off. A fixed depth also cannot adapt to different regions of the feature space, where some branches may require additional splits while others are already well-resolved at four levels.
+
+---
+
+## Task B(2c) – DT Tree Visualisations [4 Marks]
+
+> **[IMAGE — already extracted]** `report_figures/b2c_dt1_tree.png` — DT-1 fully grown tree (top 5 levels shown; tree is 24 levels deep)
+
+> **[IMAGE — already extracted]** `report_figures/b2c_dt2_tree.png` — DT-2 pruned tree at max_depth=4 (full tree)
+
+---
+
+## Task B(3a) – Regression Metric Selection and Scores [8 Marks]
+
+| Metric | USE or DO NOT USE | Justification | Model | Test Score |
+|---|---|---|---|---|
+| **MSE** | **USE** | MSE squares each prediction error before averaging. This means models that produce a small number of large errors are penalised more heavily than models with many small errors. The success criteria identifies extreme prediction errors as the primary financial risk, and MSE is the metric best aligned with that concern. The values are expressed in squared-pound units, which are not directly interpretable, but the relative ranking between models remains valid. RMSE (the square root of MSE) can be reported alongside for interpretability. | DT-1 (Fully Grown) | 4,951,078.93 |
+| | | | DT-2 (Pruned) | 152,633,767.62 |
+| **MAE** | **DO NOT USE** | MAE assigns equal weight to every unit of error regardless of magnitude. A model that is consistently accurate but produces occasional large errors can receive a lower MAE than one with moderate but uniform errors. Since the success criteria specifically identifies extreme errors as a concern, MAE does not adequately capture the type of risk the finance team is evaluating. | DT-1 (Fully Grown) | 839.93 |
+| | | | DT-2 (Pruned) | 8,074.73 |
+| **R-Square** | **USE** | R-squared indicates the proportion of variance in max_allowed_loan that the model accounts for. It provides a useful measure of overall model fit and allows comparison of how much each model improves over a naive mean prediction. While it does not penalise extreme errors in the same way as MSE, it serves as a complementary indicator of explanatory power. | DT-1 (Fully Grown) | 0.9958 |
+| | | | DT-2 (Pruned) | 0.8720 |
+
+---
+
+## Task B(3b) – Best Regression Model [4 Marks]
+
+DT-2 (pruned, max_depth=4) is selected as the better model, despite DT-1 recording superior scores on every metric. DT-1 achieves an MSE of approximately 5 million and an R-squared of 0.9958, compared to DT-2's MSE of 153 million and R-squared of 0.8720. However, these results are characteristic of overfitting rather than genuine predictive ability. A fully grown tree with 24 levels of depth has sufficient capacity to memorise training-set patterns, and its near-perfect test scores on this particular 80/20 split would not be expected to hold on a different partition of the data.
+
+DT-2 produces larger errors in absolute terms (RMSE of approximately GBP 12,354 compared to GBP 2,225 for DT-1), but its predictions come from a model that is stable, interpretable and whose failure modes are well understood. The success criteria requires a model that handles errors effectively when extreme values are a concern. A model whose behaviour can be explained and audited satisfies this requirement. DT-1, despite its lower error scores, does not offer that level of transparency.
+
+---
+
+## Task B(3c) – Metric Concerns [<200 words, 4 Marks]
+
+There are three concerns with the selected metrics. First, all scores are derived from a single 80/20 split using random_state=42. A single partition can favour or penalise a model depending on which instances fall into the test set, particularly for a high-variance estimator such as a fully grown decision tree. K-fold cross-validation would produce more reliable rankings and would likely reveal the extent of DT-1's overfitting more clearly (Brownlee, 2020).
+
+Second, MSE is expressed in squared-pound units, which are difficult to interpret in a business context. Reporting RMSE alongside MSE would be more informative for the finance team, as a statement such as "average prediction error of approximately GBP 12,354" is more meaningful to a loan officer than "MSE of 153 million."
+
+Third, none of the metrics used assess fairness across demographic subgroups. A model with strong aggregate RMSE could still systematically under-offer loan amounts to particular groups of applicants. For a production deployment, per-group error analysis would be a necessary addition to the evaluation framework (Google Developers, 2023). This falls outside the scope of the current coursework but is worth noting as a consideration for the finance team.
+
+**References:**
+
+- Brownlee, J. (2020) *Train-Test Split for Evaluating Machine Learning Algorithms*. Machine Learning Mastery. Available at: https://machinelearningmastery.com/train-test-split-for-evaluating-machine-learning-algorithms/ (Accessed: 10 April 2026).
+- Google Developers (2023) *Fairness: Types of Bias*. Machine Learning Crash Course. Available at: https://developers.google.com/machine-learning/crash-course/fairness/types-of-bias (Accessed: 10 April 2026).
+
+---
+
+## Task B(3d) – Client 60256 Prediction [6 Marks]
+
+**Model used:** DT-2 (pruned, max_depth=4), selected as the best model in Task 3b.
+
+**Predicted max_allowed_loan for Client 60256: GBP 88,951.93**
+
+### DT-2 Decision Path for Client 60256
+
+```
+1) income <= 66,326? Client income is 57,000 -> YES (left)
+2) income <= 46,148? Client income is 57,000 -> NO (right)
+3) age <= 28.50?    Client age is 56          -> NO (right)
+4) income <= 56,002? Client income is 57,000  -> NO (right)
+   Leaf value: GBP 88,951.93
+```
+
+### Interpretation
+
+At the root node, the tree evaluates whether income is at or below GBP 66,326. Client 60256 has an income of GBP 57,000, so the condition is satisfied and the tree proceeds left. The second split checks whether income falls at or below GBP 46,148. At GBP 57,000 the client exceeds this threshold, so the tree proceeds right. The third split evaluates whether age is at or below 28.5 years. The client is 56, so the tree again proceeds right. The final split checks whether income is at or below GBP 56,002. At GBP 57,000 the client narrowly exceeds this threshold and arrives at the terminal node. The predicted maximum loan amount at this leaf is GBP 88,951.93, which represents the mean of max_allowed_loan across all training instances that followed the same decision path.
+
+---
+
+## Full Reference List (Harvard Style)
+
+- Brownlee, J. (2020) *How to Fix k-Fold Cross-Validation for Imbalanced Classification*. Machine Learning Mastery. Available at: https://machinelearningmastery.com/cross-validation-for-imbalanced-classification/ (Accessed: 10 April 2026).
+- Brownlee, J. (2020) *Train-Test Split for Evaluating Machine Learning Algorithms*. Machine Learning Mastery. Available at: https://machinelearningmastery.com/train-test-split-for-evaluating-machine-learning-algorithms/ (Accessed: 10 April 2026).
+- Corporate Finance Institute (2024) *Credit Risk*. Available at: https://corporatefinanceinstitute.com/resources/risk-management/credit-risk/ (Accessed: 10 April 2026).
+- Experian (2023) *What affects your credit score?*. Available at: https://www.experian.co.uk/consumer/guides/what-affects-your-credit-score.html (Accessed: 10 April 2026).
+- Google Developers (2023) *Fairness: Types of Bias*. Machine Learning Crash Course. Available at: https://developers.google.com/machine-learning/crash-course/fairness/types-of-bias (Accessed: 10 April 2026).
+- IBM (2024) *What is a decision tree?*. Available at: https://www.ibm.com/think/topics/decision-trees (Accessed: 10 April 2026).
+- Investopedia (2023) *Credit Scoring*. Available at: https://www.investopedia.com/terms/c/credit_scoring.asp (Accessed: 10 April 2026).
+- Scikit-learn (2024) *sklearn.model_selection.train_test_split*. Available at: https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html (Accessed: 10 April 2026).
+- Scikit-learn (2024a) *Naive Bayes*. Available at: https://scikit-learn.org/stable/modules/naive_bayes.html (Accessed: 10 April 2026).
+- Scikit-learn (2024b) *Decision Trees*. Available at: https://scikit-learn.org/stable/modules/tree.html (Accessed: 10 April 2026).

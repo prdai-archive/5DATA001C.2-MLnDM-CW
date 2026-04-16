@@ -136,6 +136,22 @@ def build_notebook_1() -> list[dict]:
         "data_frame.info()\n"
     ))
 
+    # ------------------------------------------------------------------ dtypes
+    cells.append(md(
+        "## 4b. Variable scale types\n\n"
+        "Code Reuse Session 1. `df.dtypes` lists the Python data type of each column, "
+        "which maps to the variable scale type."
+    ))
+    cells.append(code(
+        "# title the output so it reads clearly in a screenshot\n"
+        "print('df.dtypes — Variable Scale Types')\n"
+        "print()\n"
+        "# one line per column: name and dtype\n"
+        "print(data_frame.dtypes.to_string())\n"
+        "print()\n"
+        "print(f'{data_frame.shape[0]} rows, {data_frame.shape[1]} columns')\n"
+    ))
+
     # ------------------------------------------------------------------ shape
     cells.append(md(
         "## 5. Dataset shape\n\n"
@@ -566,6 +582,68 @@ def build_notebook_1() -> list[dict]:
     cells.append(code(
         "# all dtypes should be int or float at this point\n"
         "df.info()\n"
+    ))
+
+    # ------------------------------------------------------------------ Task 3b evidence
+    cells.append(md(
+        "## Task 3b — Missing Values: Before vs After Fix\n\n"
+        "Code Reuse Session 1. Side-by-side null counts from the raw DataFrame "
+        "and the cleaned copy."
+    ))
+    cells.append(code(
+        "print('BEFORE — Missing Values Per Column:')\n"
+        "print(data_frame.isnull().sum().to_string())\n"
+        "print(f'\\nTotal missing: {data_frame.isnull().sum().sum()}')\n"
+        "print()\n"
+        "print('AFTER — Missing Values Per Column:')\n"
+        "print(df.isnull().sum().to_string())\n"
+        "print(f'\\nTotal missing: {df.isnull().sum().sum()}')\n"
+    ))
+
+    cells.append(md(
+        "## Task 3b — Extreme Values: Before vs After Fix\n\n"
+        "Code Reuse Session 1. Comparing min/max of the four cleaned columns "
+        "before and after fixes."
+    ))
+    cells.append(code(
+        "cols = ['age', 'income', 'employment_length', 'loan_interest_rate']\n"
+        "# employment_length was renamed, so use the raw name for before\n"
+        "raw_cols = ['age', 'income', 'emplyment_length', 'loan_interest_rate']\n"
+        "\n"
+        "print('BEFORE — Min/Max of affected columns:')\n"
+        "for c in raw_cols:\n"
+        "    if c in data_frame.columns:\n"
+        "        print(f'  {c:30s}  min={data_frame[c].min():>12.2f}  max={data_frame[c].max():>12.2f}')\n"
+        "\n"
+        "print()\n"
+        "print('AFTER — Min/Max of affected columns:')\n"
+        "for c in cols:\n"
+        "    if c in df.columns:\n"
+        "        print(f'  {c:30s}  min={df[c].min():>12.2f}  max={df[c].max():>12.2f}')\n"
+    ))
+
+    cells.append(md(
+        "## Task 3b — Encoding: Before vs After Fix\n\n"
+        "Code Reuse Session 1. Categorical columns before encoding (string labels) "
+        "and after (integer codes)."
+    ))
+    cells.append(code(
+        "cat_cols = ['payment_default_on_file', 'home_ownership', 'loan_intent']\n"
+        "\n"
+        "print('BEFORE — Categorical columns (first 5 rows):')\n"
+        "print(data_frame[cat_cols].head().to_string())\n"
+        "print()\n"
+        "print('Unique values:')\n"
+        "for c in cat_cols:\n"
+        "    print(f'  {c}: {list(data_frame[c].dropna().unique())}')\n"
+        "\n"
+        "print()\n"
+        "print('AFTER — Encoded columns (first 5 rows):')\n"
+        "print(df[cat_cols].head().to_string())\n"
+        "print()\n"
+        "print('Unique values:')\n"
+        "for c in cat_cols:\n"
+        "    print(f'  {c}: {sorted(df[c].unique())}')\n"
     ))
 
     # ------------------------------------------------------------------ final stats classification
@@ -1306,7 +1384,7 @@ def build_notebook_3() -> list[dict]:
         "from matplotlib import pyplot as plt\n"
         "\n"
         "# model selection\n"
-        "from sklearn.model_selection import train_test_split, GridSearchCV\n"
+        "from sklearn.model_selection import train_test_split\n"
         "from sklearn.preprocessing import StandardScaler\n"
         "\n"
         "# base learners for the ensemble\n"
@@ -1667,52 +1745,6 @@ def build_notebook_3() -> list[dict]:
         "print('Root Mean Squared Error:', np.sqrt(metrics.mean_squared_error(y_test, y_pred_pruned)))\n"
         "# proportion of variance explained by DT-2\n"
         "print('R2:', metrics.r2_score(y_test, y_pred_pruned))\n"
-    ))
-
-    # ------------------------------------------------------------------ GridSearchCV regressor
-    cells.append(md(
-        "## 18. Hyperparameter tuning: regression DT\n\n"
-        "Code Reuse Session 3. `GridSearchCV` optimising R-squared with 5-fold CV. "
-        "Grid covers `max_depth` 1 to 11, both splitter strategies, and `squared_error` criterion."
-    ))
-    cells.append(code(
-        "# fresh instance - not the same object as regressor above\n"
-        "dt_tune = DecisionTreeRegressor(random_state=42)\n"
-        "\n"
-        "# depth 1-11, both splitter strategies, squared error criterion\n"
-        "param_grid = {\n"
-        "    'max_depth': np.arange(1, 12),\n"
-        "    'criterion': ['squared_error'],\n"
-        "    'splitter': ['best', 'random'],\n"
-        "}\n"
-        "\n"
-        "# 5-fold CV, scoring R2\n"
-        "dt_gscv = GridSearchCV(dt_tune, param_grid, cv=5, scoring='r2')\n"
-        "dt_gscv.fit(X_train, y_train)\n"
-        "\n"
-        "# best combination found\n"
-        "dt_gscv.best_params_\n"
-    ))
-
-    cells.append(md(
-        "## 19. Evaluate the optimised regression DT\n\n"
-        "Code Reuse Session 3. Same four metrics applied to the GridSearchCV best estimator. "
-        "The optimal depth found may differ from `max_depth=4`."
-    ))
-    cells.append(code(
-        "# predict using the best estimator from the grid search\n"
-        "y_pred_opt = dt_gscv.predict(X_test)\n"
-        "\n"
-        "# label the output\n"
-        "print('Optimised DT')\n"
-        "# MAE for optimised DT\n"
-        "print('Mean Absolute Error:', metrics.mean_absolute_error(y_test, y_pred_opt))\n"
-        "# MSE for optimised DT\n"
-        "print('Mean Squared Error:', metrics.mean_squared_error(y_test, y_pred_opt))\n"
-        "# RMSE for optimised DT\n"
-        "print('Root Mean Squared Error:', np.sqrt(metrics.mean_squared_error(y_test, y_pred_opt)))\n"
-        "# R2 for optimised DT\n"
-        "print('R2:', metrics.r2_score(y_test, y_pred_opt))\n"
     ))
 
     # ------------------------------------------------------------------ Task 3d
